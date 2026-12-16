@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DŨNG SPORT CONTROL</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 15px;
+  background: #101820;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+h2 { color: #ffd700; }
+input, button {
+  font-size: 16px;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  margin: 5px 0;
+}
+input { width: 100%; }
+button {
+  background: #ffd700;
+  color: #111;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:disabled { opacity: .5; }
+.panel {
+  background: #1c3048;
+  padding: 12px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.score {
+  font-size: 60px;
+  font-weight: bold;
+  color: #ffd700;
+}
+.set {
+  font-size: 32px;
+  font-weight: bold;
+}
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+.buttons button {
+  flex: 1;
+  font-size: 24px;
+  min-height: 55px;
+}
+.minus { background: #e74c3c; color: white; }
+.plus { background: #27ae60; color: white; }
+.full { width: 100%; }
+[hidden] { display: none !important; }
+#status { color: #ffd700; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h2>DŨNG SPORT LIVE</h2>
+<p>ĐIỀU KHIỂN BẢNG TỶ SỐ</p>
+
+<div id="login" class="panel">
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Mật khẩu">
+  <button id="loginBtn" class="full">ĐĂNG NHẬP</button>
+</div>
+
+<p id="status">Chưa đăng nhập</p>
+
+<div id="control" hidden>
+
+<div class="panel">
+  <input id="tournament" placeholder="Tên giải đấu">
+  <input id="teamA" placeholder="Tên đội A">
+  <input id="teamB" placeholder="Tên đội B">
+  <button id="save" class="full">LƯU THÔNG TIN</button>
+</div>
+
+<div class="teams">
+
+<div class="panel">
+  <h3 id="nameA">ĐỘI A</h3>
+  <div class="score" id="scoreA">0</div>
+  <div class="buttons">
+    <button class="minus" data-key="scoreA" data-step="-1">−</button>
+    <button class="plus" data-key="scoreA" data-step="1">+1</button>
+  </div>
+  <p>SET THẮNG</p>
+  <div class="set" id="setA">0</div>
+  <div class="buttons">
+    <button class="minus" data-key="setA" data-step="-1">−</button>
+    <button class="plus" data-key="setA" data-step="1">+</button>
+  </div>
+</div>
+
+<div class="panel">
+  <h3 id="nameB">ĐỘI B</h3>
+  <div class="score" id="scoreB">0</div>
+  <div class="buttons">
+    <button class="minus" data-key="scoreB" data-step="-1">−</button>
+    <button class="plus" data-key="scoreB" data-step="1">+1</button>
+  </div>
+  <p>SET THẮNG</p>
+  <div class="set" id="setB">0</div>
+  <div class="buttons">
+    <button class="minus" data-key="setB" data-step="-1">−</button>
+    <button class="plus" data-key="setB" data-step="1">+</button>
+  </div>
+</div>
+
+</div>
+
+<button id="resetScore" class="full">
+  RESET ĐIỂM - SET MỚI
+</button>
+
+<button id="resetAll" class="full minus">
+  RESET TOÀN BỘ TỶ SỐ
+</button>
+
+<button id="logout" class="full">
+  ĐĂNG XUẤT
+</button>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import { getDatabase, ref, onValue, update, runTransaction }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBUekYYGFRM_Q_AiU8BoxwCeAXX0m7ll-4",
+  authDomain: "dungsport-scoreboard.firebaseapp.com",
+  databaseURL: "https://dungsport-scoreboard-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "dungsport-scoreboard",
+  storageBucket: "dungsport-scoreboard.firebasestorage.app",
+  messagingSenderId: "812909558488",
+  appId: "1:812909558488:web:2a9bd69021669c506835ad"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const board = ref(db, "scoreboard");
+const el = id => document.getElementById(id);
+
+let connected = false;
+let authorized = false;
+let editing = false;
+
+function refresh() {
+  el("status").textContent = !authorized
+    ? "Chưa đăng nhập tài khoản điều khiển"
+    : connected ? "ĐÃ KẾT NỐI" : "MẤT KẾT NỐI";
+
+  document.querySelectorAll("#control button").forEach(b => {
+    b.disabled = !connected || !authorized;
+  });
+  el("logout").disabled = false;
+}
+
+el("loginBtn").onclick = async () => {
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      el("email").value.trim(),
+      el("password").value
+    );
+    el("password").value = "";
+  } catch (e) {
+    alert("Đăng nhập thất bại: " + e.message);
+  }
+};
+
+onAuthStateChanged(auth, user => {
+  authorized = user?.uid === "IHAbetOJ5sgDVXBGJwMZnnlrDRp2";
+  el("login").hidden = authorized;
+  el("control").hidden = !authorized;
+
+  if (user && !authorized) {
+    alert("Tài khoản không có quyền điều khiển.");
+    signOut(auth);
+  }
+  refresh();
+});
+
+onValue(ref(db, ".info/connected"), snap => {
+  connected = snap.val() === true;
+  refresh();
+});
+
+onValue(board, snap => {
+  const d = snap.val() || {};
+
+  if (!editing) {
+    el("tournament").value = d.tournament || "";
+    el("teamA").value = d.teamA || "";
+    el("teamB").value = d.teamB || "";
+  }
+
+  el("nameA").textContent = d.teamA || "ĐỘI A";
+  el("nameB").textContent = d.teamB || "ĐỘI B";
+
+  ["scoreA","scoreB","setA","setB"].forEach(k => {
+    el(k).textContent = d[k] ?? 0;
+  });
+}, e => {
+  alert("Lỗi đọc dữ liệu: " + e.message);
+});
+
+["tournament","teamA","teamB"].forEach(k => {
+  el(k).addEventListener("input", () => editing = true);
+});
+
+async function write(data) {
+  if (!authorized || !connected) return;
+  try {
+    await update(board, data);
+    return true;
+  } catch (e) {
+    alert("Lỗi cập nhật: " + e.message);
+    return false;
+  }
+}
+
+el("save").onclick = async () => {
+  const ok = await write({
+    tournament: el("tournament").value.trim(),
+    teamA: el("teamA").value.trim(),
+    teamB: el("teamB").value.trim()
+  });
+  if (ok) {
+    editing = false;
+    alert("Đã lưu thông tin");
+  }
+};
+
+document.querySelectorAll("[data-key]").forEach(b => {
+  b.onclick = async () => {
+    if (!authorized || !connected) return;
+    try {
+      await runTransaction(
+        ref(db, "scoreboard/" + b.dataset.key),
+        value => Math.max(
+          0, (Number(value) || 0) + Number(b.dataset.step)
+        )
+      );
+    } catch (e) {
+      alert("Lỗi cập nhật điểm: " + e.message);
+    }
+  };
+});
+
+el("resetScore").onclick = () => {
+  if (confirm("Bắt đầu set mới?")) {
+    write({ scoreA: 0, scoreB: 0 });
+  }
+};
+
+el("resetAll").onclick = () => {
+  if (confirm("Đưa toàn bộ điểm và set về 0?")) {
+    write({
+      scoreA: 0,
+      scoreB: 0,
+      setA: 0,
+      setB: 0
+    });
+  }
+};
+
+el("logout").onclick = () => signOut(auth);
+
+</script>
+</body>
+</html>
