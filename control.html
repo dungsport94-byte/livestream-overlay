@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DŨNG SPORT CONTROL V4.0</title>
+<title>DŨNG SPORT CONTROL V5.0</title>
 
 <style>
 * {
@@ -226,6 +226,66 @@ summary {
 .scene-panel details {
   margin-top: 12px;
 }
+.logo-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 10px;
+}
+
+.logo-card {
+  background: #101820;
+  border: 1px solid #ffffff33;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+  min-width: 0;
+}
+
+.logo-card h3 {
+  color: #ffd700;
+  font-size: 16px;
+}
+
+.logo-preview {
+  width: 100px;
+  height: 100px;
+  max-width: 100%;
+  margin: 15px auto;
+  background: #243d55;
+  border: 2px solid #ffd700;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.logo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.logo-preview span {
+  font-size: 48px;
+}
+
+.logo-card input {
+  font-size: 12px;
+  padding: 5px;
+}
+
+.logo-card button {
+  font-size: 13px;
+  min-height: 44px;
+}
+
+#logoStatus {
+  color: #ffd700;
+  font-size: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 </style>
 </head>
 
@@ -233,7 +293,7 @@ summary {
 
 <div class="container">
 
-<h2>DŨNG SPORT LIVE V4.0</h2>
+<h2>DŨNG SPORT LIVE V5.0</h2>
 
 <p>ĐIỀU KHIỂN BẢNG TỶ SỐ</p>
 
@@ -303,7 +363,65 @@ summary {
   </details>
 
 </div>
+<details class="panel settings">
 
+  <summary>⚙ QUẢN LÝ LOGO HAI ĐỘI</summary>
+
+  <div class="logo-grid">
+
+    <div class="logo-card">
+
+      <h3>LOGO ĐỘI A</h3>
+
+      <div class="logo-preview">
+        <span id="logoDefaultA">🏐</span>
+        <img id="logoPreviewA" hidden alt="Logo đội A">
+      </div>
+
+      <input type="file"
+        id="logoFileA"
+        accept="image/png,image/jpeg,image/webp">
+
+      <button id="saveLogoA" class="full">
+        LƯU LOGO A
+      </button>
+
+      <button id="removeLogoA" class="full minus">
+        XÓA LOGO A
+      </button>
+
+    </div>
+
+    <div class="logo-card">
+
+      <h3>LOGO ĐỘI B</h3>
+
+      <div class="logo-preview">
+        <span id="logoDefaultB">🏐</span>
+        <img id="logoPreviewB" hidden alt="Logo đội B">
+      </div>
+
+      <input type="file"
+        id="logoFileB"
+        accept="image/png,image/jpeg,image/webp">
+
+      <button id="saveLogoB" class="full">
+        LƯU LOGO B
+      </button>
+
+      <button id="removeLogoB" class="full minus">
+        XÓA LOGO B
+      </button>
+
+    </div>
+
+  </div>
+
+  <p id="logoStatus">
+    Chọn ảnh logo PNG, JPG hoặc WEBP
+  </p>
+
+</details>
 <div class="match-info">
 
   <div id="currentSet">SET 1</div>
@@ -469,7 +587,7 @@ summary {
 </div>
 
 <div class="version">
-  DUNGSPORT CONTROL V4.0
+  DUNGSPORT CONTROL V5.0
 </div>
 
 </div>
@@ -968,7 +1086,285 @@ el("resetAd").onclick = async () => {
     el("adImage").value = "";
   }
 };
+// ========================================
+// DUNGSPORT V5 - TEAM LOGO MANAGER
+// ========================================
 
+const pendingLogos = {
+  A: null,
+  B: null
+};
+
+const savedLogos = {
+  A: "",
+  B: ""
+};
+
+const logoBusy = {
+  A: false,
+  B: false
+};
+
+function showLogo(team, source) {
+
+  const image = el("logoPreview" + team);
+  const fallback = el("logoDefault" + team);
+
+  if(source) {
+
+    image.src = source;
+    image.hidden = false;
+    fallback.hidden = true;
+
+  } else {
+
+    image.removeAttribute("src");
+    image.hidden = true;
+    fallback.hidden = false;
+  }
+}
+
+function optimizeLogo(file) {
+
+  return new Promise((resolve, reject) => {
+
+    const allowed = [
+      "image/png",
+      "image/jpeg",
+      "image/webp"
+    ];
+
+    if(!allowed.includes(file.type)) {
+
+      reject(new Error("Định dạng ảnh không hỗ trợ"));
+
+      return;
+    }
+
+    if(file.size > 15 * 1024 * 1024) {
+
+      reject(new Error("Ảnh gốc vượt quá 15 MB"));
+
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onerror = () => {
+
+      reject(new Error("Không đọc được ảnh"));
+    };
+
+    reader.onload = () => {
+
+      const image = new Image();
+
+      image.onerror = () => {
+
+        reject(new Error("Không mở được ảnh"));
+      };
+
+      image.onload = () => {
+
+        try {
+
+          const canvas =
+            document.createElement("canvas");
+
+          const ctx = canvas.getContext("2d");
+
+          let result = "";
+
+          for(const size of [256,192,128]) {
+
+            canvas.width = size;
+            canvas.height = size;
+
+            const scale = Math.min(
+              size / image.width,
+              size / image.height
+            );
+
+            const width = image.width * scale;
+            const height = image.height * scale;
+
+            ctx.clearRect(0,0,size,size);
+
+            ctx.drawImage(
+              image,
+              (size-width)/2,
+              (size-height)/2,
+              width,
+              height
+            );
+
+            result = canvas.toDataURL("image/png");
+
+            if(result.length <= 120000) {
+
+              resolve(result);
+
+              return;
+            }
+          }
+
+          reject(new Error(
+            "Logo quá phức tạp, hãy chọn ảnh nhỏ hơn"
+          ));
+
+        } catch(error) {
+
+          reject(error);
+        }
+      };
+
+      image.src = reader.result;
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
+["A","B"].forEach(team => {
+
+  const fileInput = el("logoFile" + team);
+  const saveButton = el("saveLogo" + team);
+  const removeButton = el("removeLogo" + team);
+
+  onValue(
+    ref(db,"scoreboard/logo" + team),
+    snap => {
+
+      savedLogos[team] = snap.val() || "";
+
+      if(pendingLogos[team] === null) {
+
+        showLogo(team,savedLogos[team]);
+      }
+    },
+    error => {
+
+      el("logoStatus").textContent =
+        "Lỗi đọc logo: " + error.message;
+    }
+  );
+
+  fileInput.onchange = async event => {
+
+    const file = event.target.files[0];
+
+    if(!file || logoBusy[team]) return;
+
+    logoBusy[team] = true;
+    pendingLogos[team] = null;
+
+    try {
+
+      el("logoStatus").textContent =
+        "Đang tối ưu logo đội " + team + "...";
+
+      pendingLogos[team] =
+        await optimizeLogo(file);
+
+      showLogo(team,pendingLogos[team]);
+
+      el("logoStatus").textContent =
+        "Logo đội " + team +
+        " đã sẵn sàng. Hãy bấm LƯU LOGO.";
+
+    } catch(error) {
+
+      showLogo(team,savedLogos[team]);
+
+      fileInput.value = "";
+
+      el("logoStatus").textContent =
+        "Lỗi: " + error.message;
+
+    } finally {
+
+      logoBusy[team] = false;
+    }
+  };
+
+  saveButton.onclick = async () => {
+
+    if(logoBusy[team]) return;
+
+    if(!pendingLogos[team]) {
+
+      alert("Hãy chọn ảnh logo trước");
+
+      return;
+    }
+
+    logoBusy[team] = true;
+
+    try {
+
+      const source = pendingLogos[team];
+
+      const ok = await write({
+
+        ["logo" + team]: source
+      });
+
+      if(ok) {
+
+        savedLogos[team] = source;
+        pendingLogos[team] = null;
+
+        fileInput.value = "";
+
+        showLogo(team,source);
+
+        el("logoStatus").textContent =
+          "✓ Đã lưu logo đội " + team;
+      }
+
+    } finally {
+
+      logoBusy[team] = false;
+    }
+  };
+
+  removeButton.onclick = async () => {
+
+    if(logoBusy[team]) return;
+
+    if(!confirm("Xóa logo đội " + team + "?")) {
+
+      return;
+    }
+
+    logoBusy[team] = true;
+
+    try {
+
+      const ok = await write({
+
+        ["logo" + team]: ""
+      });
+
+      if(ok) {
+
+        pendingLogos[team] = null;
+        savedLogos[team] = "";
+
+        fileInput.value = "";
+
+        showLogo(team,"");
+
+        el("logoStatus").textContent =
+          "✓ Đã xóa logo đội " + team;
+      }
+
+    } finally {
+
+      logoBusy[team] = false;
+    }
+  };
+});
 </script>
 
 </body>
