@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DUNGSPORT SCOREBOARD</title>
+<title>DUNGSPORT SCOREBOARD V2</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -19,8 +19,8 @@ body {
   display: inline-flex;
   flex-direction: column;
   width: 480px;
-max-width: 100%;
-min-width: 0;
+  max-width: 100%;
+  min-width: 0;
   overflow: hidden;
   border-radius: 5px;
 }
@@ -43,8 +43,8 @@ min-width: 0;
 
 .name {
   flex: 1;
-min-width: 0;
-overflow-wrap: anywhere;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 12px;
   font-size: 24px;
   font-weight: bold;
@@ -59,6 +59,7 @@ overflow-wrap: anywhere;
 }
 
 .score {
+  position: relative;
   background: #ffd700;
   color: #111;
   width: 65px;
@@ -66,6 +67,81 @@ overflow-wrap: anywhere;
   font-size: 32px;
   font-weight: bold;
   padding: 7px 0;
+}
+
+.score-number {
+  display: inline-block;
+}
+
+.ball {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  line-height: 34px;
+  font-size: 28px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.ball.active {
+  animation: ballBounce 1.2s ease-out;
+}
+
+.score.active {
+  animation: scoreGlow 1.2s ease-out;
+}
+
+.score.active .score-number {
+  animation: scorePop 0.6s ease-out;
+}
+
+@keyframes ballBounce {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.4) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(-85%) scale(1.1) rotate(90deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-20%) scale(1) rotate(180deg);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-80%) scale(1) rotate(270deg);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-20%) scale(1) rotate(360deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.5) rotate(450deg);
+  }
+}
+
+@keyframes scoreGlow {
+  0%, 100% {
+    background: #ffd700;
+  }
+  30%, 60% {
+    background: #fff4a3;
+    box-shadow: inset 0 0 15px white;
+  }
+}
+
+@keyframes scorePop {
+  0%, 100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.15);
+  }
 }
 </style>
 </head>
@@ -81,13 +157,21 @@ overflow-wrap: anywhere;
   <div class="team">
     <div class="name" id="teamA">ĐỘI A</div>
     <div class="set" id="setA">0</div>
-    <div class="score" id="scoreA">0</div>
+
+    <div class="score" id="scoreBoxA">
+      <span class="score-number" id="scoreA">0</span>
+      <span class="ball" id="ballA">🏐</span>
+    </div>
   </div>
 
   <div class="team">
     <div class="name" id="teamB">ĐỘI B</div>
     <div class="set" id="setB">0</div>
-    <div class="score" id="scoreB">0</div>
+
+    <div class="score" id="scoreBoxB">
+      <span class="score-number" id="scoreB">0</span>
+      <span class="ball" id="ballB">🏐</span>
+    </div>
   </div>
 
 </div>
@@ -113,9 +197,38 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
+let previousScoreA = null;
+let previousScoreB = null;
+
+const timers = {};
+
+function playPointAnimation(team) {
+
+  const ball = document.getElementById("ball" + team);
+  const scoreBox = document.getElementById("scoreBox" + team);
+
+  clearTimeout(timers[team]);
+
+  ball.classList.remove("active");
+  scoreBox.classList.remove("active");
+
+  void ball.offsetWidth;
+
+  ball.classList.add("active");
+  scoreBox.classList.add("active");
+
+  timers[team] = setTimeout(() => {
+    ball.classList.remove("active");
+    scoreBox.classList.remove("active");
+  }, 1200);
+}
+
 onValue(ref(db, "scoreboard"), (snapshot) => {
 
   const data = snapshot.val() || {};
+
+  const newScoreA = Number(data.scoreA ?? 0);
+  const newScoreB = Number(data.scoreB ?? 0);
 
   document.getElementById("tournament").textContent =
     data.tournament || "DUNGSPORT SCOREBOARD";
@@ -127,16 +240,33 @@ onValue(ref(db, "scoreboard"), (snapshot) => {
     data.teamB || "ĐỘI B";
 
   document.getElementById("scoreA").textContent =
-    data.scoreA ?? 0;
+    newScoreA;
 
   document.getElementById("scoreB").textContent =
-    data.scoreB ?? 0;
+    newScoreB;
 
   document.getElementById("setA").textContent =
     data.setA ?? 0;
 
   document.getElementById("setB").textContent =
     data.setB ?? 0;
+
+  if (
+    previousScoreA !== null &&
+    newScoreA > previousScoreA
+  ) {
+    playPointAnimation("A");
+  }
+
+  if (
+    previousScoreB !== null &&
+    newScoreB > previousScoreB
+  ) {
+    playPointAnimation("B");
+  }
+
+  previousScoreA = newScoreA;
+  previousScoreB = newScoreB;
 
 }, (error) => {
   console.error("Firebase:", error);
