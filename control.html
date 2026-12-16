@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DŨNG SPORT CONTROL V5.0</title>
+<title>DŨNG SPORT CONTROL V6.0</title>
 
 <style>
 * {
@@ -226,66 +226,6 @@ summary {
 .scene-panel details {
   margin-top: 12px;
 }
-.logo-grid {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-  gap: 10px;
-}
-
-.logo-card {
-  background: #101820;
-  border: 1px solid #ffffff33;
-  border-radius: 10px;
-  padding: 10px;
-  text-align: center;
-  min-width: 0;
-}
-
-.logo-card h3 {
-  color: #ffd700;
-  font-size: 16px;
-}
-
-.logo-preview {
-  width: 100px;
-  height: 100px;
-  max-width: 100%;
-  margin: 15px auto;
-  background: #243d55;
-  border: 2px solid #ffd700;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.logo-preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.logo-preview span {
-  font-size: 48px;
-}
-
-.logo-card input {
-  font-size: 12px;
-  padding: 5px;
-}
-
-.logo-card button {
-  font-size: 13px;
-  min-height: 44px;
-}
-
-#logoStatus {
-  color: #ffd700;
-  font-size: 13px;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
 </style>
 </head>
 
@@ -293,7 +233,7 @@ summary {
 
 <div class="container">
 
-<h2>DŨNG SPORT LIVE V5.0</h2>
+<h2>DŨNG SPORT LIVE V6.0</h2>
 
 <p>ĐIỀU KHIỂN BẢNG TỶ SỐ</p>
 
@@ -363,66 +303,8 @@ summary {
   </details>
 
 </div>
-<details class="panel settings">
 
-  <summary>⚙ QUẢN LÝ LOGO HAI ĐỘI</summary>
-
-  <div class="logo-grid">
-
-    <div class="logo-card">
-
-      <h3>LOGO ĐỘI A</h3>
-
-      <div class="logo-preview">
-        <span id="logoDefaultA">🏐</span>
-        <img id="logoPreviewA" hidden alt="Logo đội A">
-      </div>
-
-      <input type="file"
-        id="logoFileA"
-        accept="image/png,image/jpeg,image/webp">
-
-      <button id="saveLogoA" class="full">
-        LƯU LOGO A
-      </button>
-
-      <button id="removeLogoA" class="full minus">
-        XÓA LOGO A
-      </button>
-
-    </div>
-
-    <div class="logo-card">
-
-      <h3>LOGO ĐỘI B</h3>
-
-      <div class="logo-preview">
-        <span id="logoDefaultB">🏐</span>
-        <img id="logoPreviewB" hidden alt="Logo đội B">
-      </div>
-
-      <input type="file"
-        id="logoFileB"
-        accept="image/png,image/jpeg,image/webp">
-
-      <button id="saveLogoB" class="full">
-        LƯU LOGO B
-      </button>
-
-      <button id="removeLogoB" class="full minus">
-        XÓA LOGO B
-      </button>
-
-    </div>
-
-  </div>
-
-  <p id="logoStatus">
-    Chọn ảnh logo PNG, JPG hoặc WEBP
-  </p>
-
-</details>
-<div class="match-info">
+<details class="panel settings"><summary>⚙ QUẢN LÝ LOGO HAI ĐỘI</summary><div class="teams"><div><h3>LOGO A</h3><img id="previewA" style="width:100px;height:100px;object-fit:contain" hidden><input type="file" id="fileA" accept="image/png,image/jpeg,image/webp"><button class="full" id="saveLogoA">LƯU LOGO A</button><button class="full minus" id="removeLogoA">XÓA LOGO A</button></div><div><h3>LOGO B</h3><img id="previewB" style="width:100px;height:100px;object-fit:contain" hidden><input type="file" id="fileB" accept="image/png,image/jpeg,image/webp"><button class="full" id="saveLogoB">LƯU LOGO B</button><button class="full minus" id="removeLogoB">XÓA LOGO B</button></div></div></details><div class="match-info">
 
   <div id="currentSet">SET 1</div>
 
@@ -436,7 +318,7 @@ summary {
 
 </div>
 
-<div class="teams">
+<button id="confirmSet" class="full plus" hidden>XÁC NHẬN KẾT THÚC SET</button><div id="history" class="panel"></div><div class="teams">
 
 <div class="panel">
 
@@ -460,17 +342,7 @@ summary {
 
   <div class="set" id="setA">0</div>
 
-  <div class="buttons">
-
-    <button class="minus"
-      data-key="setA"
-      data-step="-1">−</button>
-
-    <button class="plus"
-      data-key="setA"
-      data-step="1">+</button>
-
-  </div>
+  
 
 </div>
 
@@ -496,24 +368,14 @@ summary {
 
   <div class="set" id="setB">0</div>
 
-  <div class="buttons">
-
-    <button class="minus"
-      data-key="setB"
-      data-step="-1">−</button>
-
-    <button class="plus"
-      data-key="setB"
-      data-step="1">+</button>
-
-  </div>
+  
 
 </div>
 
 </div>
 
 <button id="resetScore" class="full">
-  RESET ĐIỂM - SET MỚI
+  RESET ĐIỂM SET HIỆN TẠI
 </button>
 
 <details class="panel settings">
@@ -587,7 +449,7 @@ summary {
 </div>
 
 <div class="version">
-  DUNGSPORT CONTROL V5.0
+  DUNGSPORT CONTROL V6.0
 </div>
 
 </div>
@@ -632,6 +494,10 @@ const board = ref(db, "scoreboard");
 
 const el = id => document.getElementById(id);
 
+function state(d){const r=d.rules||{}, best=[1,3,5].includes(+r.bestOf)?+r.bestOf:5, needed=Math.ceil(best/2), a=+d.scoreA||0,b=+d.scoreB||0,sa=+d.setA||0,sb=+d.setB||0,finished=sa>=needed||sb>=needed,current=Math.min(best,sa+sb+(finished?0:1)),target=best>1&&current===best?(+r.finalSetPoints||15):(+r.pointsPerSet||25),margin=r.winByTwo===false?1:2; const wins=(x,y)=>x>=target&&x-y>=margin; return {a,b,sa,sb,finished,current,target,needed,winner:finished?'':wins(a,b)?'A':wins(b,a)?'B':'',status:finished?'WINNER':wins(a,b)||wins(b,a)?'SET WIN':wins(a+1,b)||wins(b+1,a)?((wins(a+1,b)?sa:sb)===needed-1?'MATCH POINT':'SET POINT'):'',side:finished?(sa>=needed?'A':'B'):wins(a,b)||wins(a+1,b)?'A':wins(b,a)||wins(b+1,a)?'B':''};}
+function history(d){return Object.values(d.setHistory||{}).filter(x=>x&&Number.isInteger(x.number)).sort((a,b)=>a.number-b.number);}
+
+let latest=null,busy=false;
 let connected = false;
 let authorized = false;
 let editing = false;
@@ -652,10 +518,11 @@ function refresh() {
 
   document.querySelectorAll("#control button")
   .forEach(b => {
-    b.disabled = !connected || !authorized;
+    b.disabled = !connected || !authorized || busy || !latest;
   });
 
   el("logout").disabled = false;
+if(latest){const s=state(latest); el("confirmSet").hidden=!s.winner; el("confirmSet").disabled ||= !s.winner; document.querySelectorAll('[data-key]').forEach(b=>{b.disabled ||= s.finished || (!!s.winner && +b.dataset.step>0);}); el("saveRules").disabled ||= !!(s.a+s.b+s.sa+s.sb); el("resetScore").disabled ||= s.finished; }
 }
 
 function getRules(d) {
@@ -829,7 +696,7 @@ onValue(board, snap => {
     el(k).textContent = d[k] ?? 0;
   });
 
-  updateMatchStatus(d);
+  latest=d; updateMatchStatus(d); const s=state(d); el("confirmSet").textContent=s.winner?`XÁC NHẬN SET ${s.current}: ${d['team'+s.winner]||'ĐỘI '+s.winner} (${s.a}–${s.b})`:''; el("history").textContent=history(d).map(h=>`SET ${h.number}: ${h.a}–${h.b}`).join(' | ')||'Chưa có lịch sử set'; refresh();
 
 }, e => {
 
@@ -917,63 +784,14 @@ el("saveRules").onclick = async () => {
   }
 };
 
-document.querySelectorAll("[data-key]")
-.forEach(b => {
-
-  b.onclick = async () => {
-
-    if(!authorized || !connected) return;
-
-    try {
-
-      await runTransaction(
-
-        ref(db, "scoreboard/" + b.dataset.key),
-
-        value => Math.max(
-
-          0,
-
-          (Number(value) || 0) +
-          Number(b.dataset.step)
-        )
-      );
-
-    } catch(e) {
-
-      alert("Lỗi cập nhật điểm: " + e.message);
-    }
-  };
-});
-
-el("resetScore").onclick = () => {
-
-  if(confirm("Bắt đầu set mới?")) {
-
-    write({
-      scoreA: 0,
-      scoreB: 0
-    });
-  }
-};
-
-el("resetAll").onclick = () => {
-
-  if(confirm("Đưa toàn bộ điểm và set về 0?")) {
-
-    write({
-
-      scoreA: 0,
-      scoreB: 0,
-      setA: 0,
-      setB: 0
-    });
-  }
-};
-
+async function transact(fn){if(!authorized||!connected||busy||!latest)return;busy=true;refresh();try{const result=await runTransaction(board,d=>d?fn(d):undefined,{applyLocally:false});if(!result.committed)alert('Dữ liệu đã thay đổi hoặc thao tác không hợp lệ. Kiểm tra lại.');}catch(e){alert('Lỗi Firebase: '+e.message);}finally{busy=false;refresh();}}
+document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{const key=b.dataset.key,step=+b.dataset.step,old=state(latest),epoch=latest.matchEpoch||'';transact(d=>{const s=state(d);if((d.matchEpoch||'')!==epoch||s.current!==old.current||s.finished||(s.winner&&step>0))return;return {...d,[key]:Math.max(0,(+d[key]||0)+step)};});});
+el('confirmSet').onclick=()=>{const old=state(latest),epoch=latest.matchEpoch||'';if(!old.winner||!confirm('Xác nhận kết thúc set '+old.current+'?'))return;transact(d=>{const s=state(d);if((d.matchEpoch||'')!==epoch||s.current!==old.current||s.a!==old.a||s.b!==old.b||s.sa!==old.sa||s.sb!==old.sb||s.winner!==old.winner||!s.winner||d.setHistory?.['s'+s.current])return;const key='set'+s.winner;const next={...d,[key]:(+d[key]||0)+1,setHistory:{...d.setHistory,['s'+s.current]:{number:s.current,a:s.a,b:s.b,winner:s.winner}}};if(!state(next).finished){next.scoreA=0;next.scoreB=0;}return next;});};
+el('resetScore').onclick=()=>{if(confirm('Xóa điểm set hiện tại?'))transact(d=>state(d).finished?undefined:{...d,scoreA:0,scoreB:0});};
+el('resetAll').onclick=()=>{if(confirm('Xóa toàn bộ điểm, set và lịch sử trận hiện tại?')){const epoch=Date.now()+'-'+Math.random();transact(d=>({...d,scoreA:0,scoreB:0,setA:0,setB:0,setHistory:null,matchEpoch:epoch}));}};
 el("logout").onclick = () => signOut(auth);
   // ========================================
-// DUNGSPORT LIVE V4 - SCENE CONTROL
+// DUNGSPORT LIVE V6 - SCENE CONTROL
 // ========================================
 
 const sceneNames = {
@@ -1086,285 +904,8 @@ el("resetAd").onclick = async () => {
     el("adImage").value = "";
   }
 };
-// ========================================
-// DUNGSPORT V5 - TEAM LOGO MANAGER
-// ========================================
 
-const pendingLogos = {
-  A: null,
-  B: null
-};
-
-const savedLogos = {
-  A: "",
-  B: ""
-};
-
-const logoBusy = {
-  A: false,
-  B: false
-};
-
-function showLogo(team, source) {
-
-  const image = el("logoPreview" + team);
-  const fallback = el("logoDefault" + team);
-
-  if(source) {
-
-    image.src = source;
-    image.hidden = false;
-    fallback.hidden = true;
-
-  } else {
-
-    image.removeAttribute("src");
-    image.hidden = true;
-    fallback.hidden = false;
-  }
-}
-
-function optimizeLogo(file) {
-
-  return new Promise((resolve, reject) => {
-
-    const allowed = [
-      "image/png",
-      "image/jpeg",
-      "image/webp"
-    ];
-
-    if(!allowed.includes(file.type)) {
-
-      reject(new Error("Định dạng ảnh không hỗ trợ"));
-
-      return;
-    }
-
-    if(file.size > 15 * 1024 * 1024) {
-
-      reject(new Error("Ảnh gốc vượt quá 15 MB"));
-
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onerror = () => {
-
-      reject(new Error("Không đọc được ảnh"));
-    };
-
-    reader.onload = () => {
-
-      const image = new Image();
-
-      image.onerror = () => {
-
-        reject(new Error("Không mở được ảnh"));
-      };
-
-      image.onload = () => {
-
-        try {
-
-          const canvas =
-            document.createElement("canvas");
-
-          const ctx = canvas.getContext("2d");
-
-          let result = "";
-
-          for(const size of [256,192,128]) {
-
-            canvas.width = size;
-            canvas.height = size;
-
-            const scale = Math.min(
-              size / image.width,
-              size / image.height
-            );
-
-            const width = image.width * scale;
-            const height = image.height * scale;
-
-            ctx.clearRect(0,0,size,size);
-
-            ctx.drawImage(
-              image,
-              (size-width)/2,
-              (size-height)/2,
-              width,
-              height
-            );
-
-            result = canvas.toDataURL("image/png");
-
-            if(result.length <= 120000) {
-
-              resolve(result);
-
-              return;
-            }
-          }
-
-          reject(new Error(
-            "Logo quá phức tạp, hãy chọn ảnh nhỏ hơn"
-          ));
-
-        } catch(error) {
-
-          reject(error);
-        }
-      };
-
-      image.src = reader.result;
-    };
-
-    reader.readAsDataURL(file);
-  });
-}
-
-["A","B"].forEach(team => {
-
-  const fileInput = el("logoFile" + team);
-  const saveButton = el("saveLogo" + team);
-  const removeButton = el("removeLogo" + team);
-
-  onValue(
-    ref(db,"scoreboard/logo" + team),
-    snap => {
-
-      savedLogos[team] = snap.val() || "";
-
-      if(pendingLogos[team] === null) {
-
-        showLogo(team,savedLogos[team]);
-      }
-    },
-    error => {
-
-      el("logoStatus").textContent =
-        "Lỗi đọc logo: " + error.message;
-    }
-  );
-
-  fileInput.onchange = async event => {
-
-    const file = event.target.files[0];
-
-    if(!file || logoBusy[team]) return;
-
-    logoBusy[team] = true;
-    pendingLogos[team] = null;
-
-    try {
-
-      el("logoStatus").textContent =
-        "Đang tối ưu logo đội " + team + "...";
-
-      pendingLogos[team] =
-        await optimizeLogo(file);
-
-      showLogo(team,pendingLogos[team]);
-
-      el("logoStatus").textContent =
-        "Logo đội " + team +
-        " đã sẵn sàng. Hãy bấm LƯU LOGO.";
-
-    } catch(error) {
-
-      showLogo(team,savedLogos[team]);
-
-      fileInput.value = "";
-
-      el("logoStatus").textContent =
-        "Lỗi: " + error.message;
-
-    } finally {
-
-      logoBusy[team] = false;
-    }
-  };
-
-  saveButton.onclick = async () => {
-
-    if(logoBusy[team]) return;
-
-    if(!pendingLogos[team]) {
-
-      alert("Hãy chọn ảnh logo trước");
-
-      return;
-    }
-
-    logoBusy[team] = true;
-
-    try {
-
-      const source = pendingLogos[team];
-
-      const ok = await write({
-
-        ["logo" + team]: source
-      });
-
-      if(ok) {
-
-        savedLogos[team] = source;
-        pendingLogos[team] = null;
-
-        fileInput.value = "";
-
-        showLogo(team,source);
-
-        el("logoStatus").textContent =
-          "✓ Đã lưu logo đội " + team;
-      }
-
-    } finally {
-
-      logoBusy[team] = false;
-    }
-  };
-
-  removeButton.onclick = async () => {
-
-    if(logoBusy[team]) return;
-
-    if(!confirm("Xóa logo đội " + team + "?")) {
-
-      return;
-    }
-
-    logoBusy[team] = true;
-
-    try {
-
-      const ok = await write({
-
-        ["logo" + team]: ""
-      });
-
-      if(ok) {
-
-        pendingLogos[team] = null;
-        savedLogos[team] = "";
-
-        fileInput.value = "";
-
-        showLogo(team,"");
-
-        el("logoStatus").textContent =
-          "✓ Đã xóa logo đội " + team;
-      }
-
-    } finally {
-
-      logoBusy[team] = false;
-    }
-  };
-});
+for(const t of ['A','B']){let pending='';const img=el('preview'+t);function show(src){img.hidden=!src;if(src)img.src=src;else img.removeAttribute('src');}onValue(ref(db,'scoreboard/logo'+t),s=>{if(!pending)show(s.val());});el('file'+t).onchange=async e=>{pending='';const f=e.target.files[0];if(!f)return;try{if(f.size>15*1024*1024||!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error('Ảnh không hợp lệ');const url=URL.createObjectURL(f);try{const im=new Image();im.src=url;await im.decode();const c=document.createElement('canvas');for(const n of [256,192,128]){c.width=c.height=n;const k=Math.min(n/im.width,n/im.height),w=im.width*k,h=im.height*k;c.getContext('2d').drawImage(im,(n-w)/2,(n-h)/2,w,h);const src=c.toDataURL('image/png');if(src.length<=120000){pending=src;show(src);break;}}if(!pending)throw Error('Logo quá lớn');}finally{URL.revokeObjectURL(url);}}catch(e){alert(e.message);}};el('saveLogo'+t).onclick=async()=>{if(!pending)return alert('Chọn ảnh trước');if(await write({['logo'+t]:pending})){pending='';el('file'+t).value='';}};el('removeLogo'+t).onclick=async()=>{if(confirm('Xóa logo?')&&await write({['logo'+t]:''})){pending='';show('');el('file'+t).value='';}};}
 </script>
 
 </body>
