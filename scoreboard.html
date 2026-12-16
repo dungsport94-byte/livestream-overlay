@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DUNGSPORT SCOREBOARD V2</title>
+<title>DUNGSPORT SCOREBOARD V3</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -16,6 +16,7 @@ body {
 }
 
 .board {
+  position: relative;
   display: inline-flex;
   flex-direction: column;
   width: 480px;
@@ -95,33 +96,38 @@ body {
 }
 
 .score.active .score-number {
-  animation: scorePop 0.6s ease-out;
+  animation: scorePop .6s ease-out;
 }
 
 @keyframes ballBounce {
   0% {
     opacity: 0;
-    transform: translateY(-50%) scale(0.4) rotate(0deg);
+    transform: translateY(-50%) scale(.4) rotate(0deg);
   }
+
   15% {
     opacity: 1;
     transform: translateY(-85%) scale(1.1) rotate(90deg);
   }
+
   35% {
     opacity: 1;
-    transform: translateY(-20%) scale(1) rotate(180deg);
+    transform: translateY(-20%) rotate(180deg);
   }
+
   55% {
     opacity: 1;
-    transform: translateY(-80%) scale(1) rotate(270deg);
+    transform: translateY(-80%) rotate(270deg);
   }
+
   75% {
     opacity: 1;
-    transform: translateY(-20%) scale(1) rotate(360deg);
+    transform: translateY(-20%) rotate(360deg);
   }
+
   100% {
     opacity: 0;
-    transform: translateY(-50%) scale(0.5) rotate(450deg);
+    transform: translateY(-50%) scale(.5) rotate(450deg);
   }
 }
 
@@ -129,6 +135,7 @@ body {
   0%, 100% {
     background: #ffd700;
   }
+
   30%, 60% {
     background: #fff4a3;
     box-shadow: inset 0 0 15px white;
@@ -139,8 +146,107 @@ body {
   0%, 100% {
     transform: scale(1);
   }
+
   40% {
     transform: scale(1.15);
+  }
+}
+
+/* THÔNG BÁO TRẬN ĐẤU */
+
+.event {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  text-align: center;
+  background: linear-gradient(135deg,#101820,#142d48);
+  border: 3px solid #ffd700;
+  border-radius: 5px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.event.show {
+  visibility: visible;
+  animation: eventIn .35s ease-out forwards;
+}
+
+.event-title {
+  position: relative;
+  z-index: 2;
+  color: #ffd700;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.15;
+  text-shadow: 0 2px 5px #000;
+}
+
+.event-name {
+  position: relative;
+  z-index: 2;
+  color: white;
+  font-size: 23px;
+  font-weight: bold;
+  margin-top: 7px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.event.matchpoint {
+  background: linear-gradient(135deg,#7b0000,#dc2626);
+}
+
+.event.setwin {
+  background: linear-gradient(135deg,#092b20,#167b45);
+}
+
+.event.winner {
+  background: linear-gradient(135deg,#101820,#594500);
+}
+
+.event.newset {
+  background: linear-gradient(135deg,#123457,#1764a0);
+}
+
+@keyframes eventIn {
+  from {
+    opacity: 0;
+    transform: scale(.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* PHÁO GIẤY */
+
+.confetti {
+  position: absolute;
+  top: -15px;
+  width: 7px;
+  height: 12px;
+  pointer-events: none;
+  animation: confettiFall 2.5s linear forwards;
+}
+
+@keyframes confettiFall {
+  from {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(220px) rotate(720deg);
+    opacity: 0;
   }
 }
 </style>
@@ -155,23 +261,37 @@ body {
   </div>
 
   <div class="team">
+
     <div class="name" id="teamA">ĐỘI A</div>
+
     <div class="set" id="setA">0</div>
 
     <div class="score" id="scoreBoxA">
       <span class="score-number" id="scoreA">0</span>
       <span class="ball" id="ballA">🏐</span>
     </div>
+
   </div>
 
   <div class="team">
+
     <div class="name" id="teamB">ĐỘI B</div>
+
     <div class="set" id="setB">0</div>
 
     <div class="score" id="scoreBoxB">
       <span class="score-number" id="scoreB">0</span>
       <span class="ball" id="ballB">🏐</span>
     </div>
+
+  </div>
+
+  <div class="event" id="event">
+
+    <div class="event-title" id="eventTitle"></div>
+
+    <div class="event-name" id="eventName"></div>
+
   </div>
 
 </div>
@@ -197,15 +317,18 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
-let previousScoreA = null;
-let previousScoreB = null;
+const el = id => document.getElementById(id);
+
+let previous = null;
+let eventTimer = null;
+let pendingTimer = null;
 
 const timers = {};
 
 function playPointAnimation(team) {
 
-  const ball = document.getElementById("ball" + team);
-  const scoreBox = document.getElementById("scoreBox" + team);
+  const ball = el("ball" + team);
+  const scoreBox = el("scoreBox" + team);
 
   clearTimeout(timers[team]);
 
@@ -218,58 +341,344 @@ function playPointAnimation(team) {
   scoreBox.classList.add("active");
 
   timers[team] = setTimeout(() => {
+
     ball.classList.remove("active");
     scoreBox.classList.remove("active");
-  }, 1200);
+
+  },1200);
 }
 
-onValue(ref(db, "scoreboard"), (snapshot) => {
+function clearEvent() {
+
+  clearTimeout(eventTimer);
+  clearTimeout(pendingTimer);
+
+  el("event").className = "event";
+
+  document.querySelectorAll(".confetti")
+  .forEach(p => p.remove());
+}
+
+function confetti() {
+
+  const colors = [
+    "#ffd700",
+    "#ffffff",
+    "#e74c3c",
+    "#2ecc71",
+    "#3498db"
+  ];
+
+  for(let i = 0; i < 24; i++) {
+
+    const piece = document.createElement("div");
+
+    piece.className = "confetti";
+
+    piece.style.left = Math.random()*100 + "%";
+
+    piece.style.background =
+      colors[i % colors.length];
+
+    piece.style.animationDelay =
+      Math.random()*.7 + "s";
+
+    el("event").appendChild(piece);
+  }
+}
+
+function showEvent(title,name,type,duration) {
+
+  clearEvent();
+
+  el("eventTitle").textContent = title;
+
+  el("eventName").textContent = name;
+
+  el("event").className =
+    "event " + type;
+
+  void el("event").offsetWidth;
+
+  el("event").classList.add("show");
+
+  if(type === "winner") {
+    confetti();
+  }
+
+  eventTimer = setTimeout(() => {
+
+    clearEvent();
+
+  },duration);
+}
+
+function getRules(d) {
+
+  const r = d.rules || {};
+
+  return {
+
+    pointsPerSet:
+      [15,21,25].includes(Number(r.pointsPerSet))
+      ? Number(r.pointsPerSet) : 25,
+
+    bestOf:
+      [1,3,5].includes(Number(r.bestOf))
+      ? Number(r.bestOf) : 5,
+
+    finalSetPoints:
+      [15,21,25].includes(Number(r.finalSetPoints))
+      ? Number(r.finalSetPoints) : 15,
+
+    winByTwo: r.winByTwo !== false
+  };
+}
+
+function getState(d) {
+
+  const r = getRules(d);
+
+  const a = Number(d.scoreA) || 0;
+  const b = Number(d.scoreB) || 0;
+
+  const sa = Number(d.setA) || 0;
+  const sb = Number(d.setB) || 0;
+
+  const needed = Math.ceil(r.bestOf / 2);
+
+  const finished =
+    sa >= needed || sb >= needed;
+
+  const current = Math.min(
+    sa + sb + (finished ? 0 : 1),
+    r.bestOf
+  );
+
+  const target =
+    r.bestOf > 1 && current === r.bestOf
+      ? r.finalSetPoints
+      : r.pointsPerSet;
+
+  const margin = r.winByTwo ? 2 : 1;
+
+  function wins(x,y) {
+
+    return x >= target &&
+           x-y >= margin;
+  }
+
+  let status = "";
+
+  if(sa >= needed) {
+    status = "WINNER_A";
+  }
+
+  else if(sb >= needed) {
+    status = "WINNER_B";
+  }
+
+  else if(wins(a,b)) {
+    status = "SETWIN_A";
+  }
+
+  else if(wins(b,a)) {
+    status = "SETWIN_B";
+  }
+
+  else if(wins(a+1,b)) {
+
+    status = sa === needed-1
+      ? "MATCHPOINT_A"
+      : "SETPOINT_A";
+  }
+
+  else if(wins(b+1,a)) {
+
+    status = sb === needed-1
+      ? "MATCHPOINT_B"
+      : "SETPOINT_B";
+  }
+
+  return {
+    a,b,sa,sb,
+    current,
+    finished,
+    status,
+    rulesKey: JSON.stringify(r),
+    nameA: d.teamA || "ĐỘI A",
+    nameB: d.teamB || "ĐỘI B"
+  };
+}
+
+onValue(ref(db,"scoreboard"),snapshot => {
 
   const data = snapshot.val() || {};
 
-  const newScoreA = Number(data.scoreA ?? 0);
-  const newScoreB = Number(data.scoreB ?? 0);
+  const s = getState(data);
 
-  document.getElementById("tournament").textContent =
+  el("tournament").textContent =
     data.tournament || "DUNGSPORT SCOREBOARD";
 
-  document.getElementById("teamA").textContent =
-    data.teamA || "ĐỘI A";
+  el("teamA").textContent = s.nameA;
+  el("teamB").textContent = s.nameB;
 
-  document.getElementById("teamB").textContent =
-    data.teamB || "ĐỘI B";
+  el("scoreA").textContent = s.a;
+  el("scoreB").textContent = s.b;
 
-  document.getElementById("scoreA").textContent =
-    newScoreA;
+  el("setA").textContent = s.sa;
+  el("setB").textContent = s.sb;
 
-  document.getElementById("scoreB").textContent =
-    newScoreB;
+  if(!previous) {
 
-  document.getElementById("setA").textContent =
-    data.setA ?? 0;
+    previous = s;
 
-  document.getElementById("setB").textContent =
-    data.setB ?? 0;
+    return;
+  }
 
-  if (
-    previousScoreA !== null &&
-    newScoreA > previousScoreA
-  ) {
+  const old = previous;
+
+  previous = s;
+
+  const pointA = s.a > old.a;
+  const pointB = s.b > old.b;
+
+  const setChanged =
+    s.sa !== old.sa ||
+    s.sb !== old.sb;
+
+  const rulesChanged =
+    s.rulesKey !== old.rulesKey;
+
+  const corrected =
+    s.a < old.a ||
+    s.b < old.b ||
+    s.sa < old.sa ||
+    s.sb < old.sb;
+
+  const resetPoints =
+    s.a === 0 &&
+    s.b === 0 &&
+    (old.a > 0 || old.b > 0);
+
+  const resetMatch =
+    s.a === 0 &&
+    s.b === 0 &&
+    s.sa === 0 &&
+    s.sb === 0;
+
+  if(rulesChanged || resetMatch) {
+
+    clearEvent();
+
+    return;
+  }
+
+  if(pointA) {
     playPointAnimation("A");
   }
 
-  if (
-    previousScoreB !== null &&
-    newScoreB > previousScoreB
-  ) {
+  if(pointB) {
     playPointAnimation("B");
   }
 
-  previousScoreA = newScoreA;
-  previousScoreB = newScoreB;
+  if(corrected || setChanged || pointA || pointB) {
 
-}, (error) => {
-  console.error("Firebase:", error);
+    clearEvent();
+  }
+
+  if(setChanged && !old.finished && s.finished) {
+
+    if(s.status === "WINNER_A") {
+
+      showEvent(
+        "🏆 WINNER",
+        s.nameA,
+        "winner",
+        5000
+      );
+    }
+
+    else if(s.status === "WINNER_B") {
+
+      showEvent(
+        "🏆 WINNER",
+        s.nameB,
+        "winner",
+        5000
+      );
+    }
+
+    return;
+  }
+
+  if(s.finished) return;
+
+  if(resetPoints && s.current > 1 &&
+     s.sa >= old.sa && s.sb >= old.sb) {
+
+    showEvent(
+      "NEW SET",
+      "BẮT ĐẦU SET " + s.current,
+      "newset",
+      3000
+    );
+
+    return;
+  }
+
+  if(corrected || setChanged) return;
+
+  if(!pointA && !pointB) return;
+
+  if(s.status === old.status) return;
+
+  if(!s.status) return;
+
+  const name = s.status.endsWith("_A")
+    ? s.nameA
+    : s.nameB;
+
+  pendingTimer = setTimeout(() => {
+
+    if(previous.status !== s.status) return;
+
+    if(s.status.startsWith("SETWIN")) {
+
+      showEvent(
+        "SET WIN",
+        name,
+        "setwin",
+        4000
+      );
+    }
+
+    else if(s.status.startsWith("MATCHPOINT")) {
+
+      showEvent(
+        "MATCH POINT",
+        name,
+        "matchpoint",
+        3000
+      );
+    }
+
+    else if(s.status.startsWith("SETPOINT")) {
+
+      showEvent(
+        "SET POINT",
+        name,
+        "setpoint",
+        3000
+      );
+    }
+
+  },1200);
+
+},error => {
+
+  console.error("Firebase:",error);
+
 });
 
 </script>
