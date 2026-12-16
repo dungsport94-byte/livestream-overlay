@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DUNGSPORT SCOREBOARD V3</title>
+<title>DUNGSPORT SCOREBOARD V5.0</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -42,11 +42,41 @@ body {
   border-bottom: 1px solid #ffffff44;
 }
 
+/* TEAM LOGO V5.0 */
+
+.team-logo {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  margin-left: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.team-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.team-logo span {
+  font-size: 28px;
+  line-height: 1;
+}
+
+[hidden] {
+  display: none !important;
+}
+
 .name {
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
-  padding: 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 12px 8px;
   font-size: 24px;
   font-weight: bold;
 }
@@ -54,6 +84,7 @@ body {
 .set {
   background: #34495e;
   width: 55px;
+  flex-shrink: 0;
   text-align: center;
   font-size: 26px;
   padding: 10px 0;
@@ -64,6 +95,7 @@ body {
   background: #ffd700;
   color: #111;
   width: 65px;
+  flex-shrink: 0;
   text-align: center;
   font-size: 32px;
   font-weight: bold;
@@ -269,6 +301,11 @@ body {
 
   <div class="team">
 
+    <div class="team-logo">
+      <img id="teamLogoA" alt="Logo đội A" hidden>
+      <span id="defaultLogoA">🏐</span>
+    </div>
+
     <div class="name" id="teamA">ĐỘI A</div>
 
     <div class="set" id="setA">0</div>
@@ -281,6 +318,11 @@ body {
   </div>
 
   <div class="team">
+
+    <div class="team-logo">
+      <img id="teamLogoB" alt="Logo đội B" hidden>
+      <span id="defaultLogoB">🏐</span>
+    </div>
 
     <div class="name" id="teamB">ĐỘI B</div>
 
@@ -332,6 +374,67 @@ let pendingTimer = null;
 
 const timers = {};
 
+// ========================================
+// TEAM LOGO V5.0
+// ========================================
+
+const currentLogos = {
+  A: null,
+  B: null
+};
+
+function updateTeamLogo(team,source) {
+
+  const img = el("teamLogo" + team);
+  const fallback = el("defaultLogo" + team);
+
+  const valid =
+    typeof source === "string" &&
+    source.startsWith("data:image/png;base64,") &&
+    source.length <= 120000;
+
+  const value = valid ? source : "";
+
+  if(currentLogos[team] === value) return;
+
+  currentLogos[team] = value;
+
+  img.onload = null;
+  img.onerror = null;
+
+  img.hidden = true;
+  fallback.hidden = false;
+
+  if(!value) {
+
+    img.removeAttribute("src");
+
+    return;
+  }
+
+  img.onload = () => {
+
+    if(currentLogos[team] !== value) return;
+
+    img.hidden = false;
+    fallback.hidden = true;
+  };
+
+  img.onerror = () => {
+
+    if(currentLogos[team] !== value) return;
+
+    img.hidden = true;
+    fallback.hidden = false;
+  };
+
+  img.src = value;
+}
+
+// ========================================
+// HIỆU ỨNG ĐIỂM
+// ========================================
+
 function playPointAnimation(team) {
 
   const ball = el("ball" + team);
@@ -376,7 +479,7 @@ function confetti() {
     "#3498db"
   ];
 
-for(let i = 0; i < 60; i++) {
+  for(let i = 0; i < 60; i++) {
 
     const piece = document.createElement("div");
 
@@ -518,6 +621,10 @@ function getState(d) {
   };
 }
 
+// ========================================
+// ĐỒNG BỘ FIREBASE
+// ========================================
+
 onValue(ref(db,"scoreboard"),snapshot => {
 
   const data = snapshot.val() || {};
@@ -529,6 +636,11 @@ onValue(ref(db,"scoreboard"),snapshot => {
 
   el("teamA").textContent = s.nameA;
   el("teamB").textContent = s.nameB;
+
+  // CẬP NHẬT LOGO HAI ĐỘI
+
+  updateTeamLogo("A",data.logoA);
+  updateTeamLogo("B",data.logoB);
 
   el("scoreA").textContent = s.a;
   el("scoreB").textContent = s.b;
