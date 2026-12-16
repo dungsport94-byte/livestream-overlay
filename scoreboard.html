@@ -18,7 +18,9 @@ body {
 .board {
   display: inline-flex;
   flex-direction: column;
-  min-width: 480px;
+  width: 480px;
+max-width: 100%;
+min-width: 0;
   overflow: hidden;
   border-radius: 5px;
 }
@@ -41,6 +43,8 @@ body {
 
 .name {
   flex: 1;
+min-width: 0;
+overflow-wrap: anywhere;
   padding: 12px;
   font-size: 24px;
   font-weight: bold;
