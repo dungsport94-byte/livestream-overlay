@@ -3,41 +3,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DŨNG SPORT CONTROL V3</title>
+<title>DŨNG SPORT CONTROL V3.1</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  padding: 15px;
+  padding: 12px;
   background: #101820;
   color: white;
   font-family: Arial, sans-serif;
   text-align: center;
 }
 
-h2 { color: #ffd700; }
-h3 { overflow-wrap: anywhere; }
+.container {
+  max-width: 650px;
+  margin: auto;
+}
 
-input, button, select {
+h2 {
+  color: #ffd700;
+  margin: 12px 0;
+}
+
+h3 {
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+
+input, select, button {
   font-size: 16px;
-  padding: 13px;
+  padding: 12px;
   border: none;
   border-radius: 8px;
   margin: 5px 0;
 }
 
-input, select { width: 100%; }
+input, select {
+  width: 100%;
+}
 
 button {
   background: #ffd700;
   color: #111;
   font-weight: bold;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
-button:disabled { opacity: .5; }
+button:disabled {
+  opacity: .5;
+}
 
 .panel {
   background: #1c3048;
@@ -53,9 +72,10 @@ button:disabled { opacity: .5; }
 }
 
 .score {
-  font-size: 60px;
+  font-size: 64px;
   font-weight: bold;
   color: #ffd700;
+  margin: 8px 0;
 }
 
 .set {
@@ -70,7 +90,8 @@ button:disabled { opacity: .5; }
 
 .buttons button {
   flex: 1;
-  font-size: 24px;
+  min-width: 0;
+  font-size: 25px;
   min-height: 55px;
 }
 
@@ -84,47 +105,22 @@ button:disabled { opacity: .5; }
   color: white;
 }
 
-.full { width: 100%; }
+.full {
+  width: 100%;
+}
 
-[hidden] { display: none !important; }
+[hidden] {
+  display: none !important;
+}
 
 #status {
   color: #ffd700;
   font-size: 14px;
 }
 
-.settings {
-  text-align: left;
-}
-
-.settings label {
-  display: block;
-  margin-top: 10px;
-  font-size: 14px;
-  color: #ddd;
-}
-
-.checkbox-row {
-  display: flex !important;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 0;
-}
-
-.checkbox-row input {
-  width: 24px;
-  height: 24px;
-}
-
-.section-title {
-  color: #ffd700;
-  font-weight: bold;
-  font-size: 18px;
-  margin-bottom: 12px;
-}
-
 .match-info {
   background: #243d55;
+  border: 1px solid #ffd700;
   border-radius: 10px;
   padding: 12px;
   margin-bottom: 12px;
@@ -140,73 +136,65 @@ button:disabled { opacity: .5; }
 
 summary {
   cursor: pointer;
-  padding: 8px;
   color: #ffd700;
   font-weight: bold;
+  padding: 10px 0;
+}
+
+.settings {
+  text-align: left;
+}
+
+.settings label {
+  display: block;
+  margin-top: 10px;
+  color: #ddd;
+}
+
+.checkbox-row {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.checkbox-row input {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.version {
+  color: #8c9bad;
+  font-size: 12px;
+  margin-top: 15px;
 }
 </style>
 </head>
 
 <body>
 
-<h2>DŨNG SPORT LIVE V3</h2>
+<div class="container">
+
+<h2>DŨNG SPORT LIVE V3.1</h2>
+
 <p>ĐIỀU KHIỂN BẢNG TỶ SỐ</p>
 
 <div id="login" class="panel">
+
   <input id="email" type="email" placeholder="Email">
+
   <input id="password" type="password" placeholder="Mật khẩu">
-  <button id="loginBtn" class="full">ĐĂNG NHẬP</button>
+
+  <button id="loginBtn" class="full">
+    ĐĂNG NHẬP
+  </button>
+
 </div>
 
 <p id="status">Chưa đăng nhập</p>
 
 <div id="control" hidden>
-
-<div class="panel">
-  <input id="tournament" placeholder="Tên giải đấu">
-  <input id="teamA" placeholder="Tên đội A">
-  <input id="teamB" placeholder="Tên đội B">
-  <button id="save" class="full">LƯU THÔNG TIN</button>
-</div>
-
-<details class="panel settings" open>
-
-  <summary>THỂ THỨC THI ĐẤU</summary>
-
-  <label for="pointsPerSet">Điểm mỗi set</label>
-
-  <select id="pointsPerSet">
-    <option value="15">15 điểm</option>
-    <option value="21">21 điểm</option>
-    <option value="25" selected>25 điểm</option>
-  </select>
-
-  <label for="bestOf">Thể thức thi đấu</label>
-
-  <select id="bestOf">
-    <option value="1">1 set - Thắng 1</option>
-    <option value="3">3 set - Thắng 2</option>
-    <option value="5" selected>5 set - Thắng 3</option>
-  </select>
-
-  <label for="finalSetPoints">Điểm set quyết định</label>
-
-  <select id="finalSetPoints">
-    <option value="15" selected>15 điểm</option>
-    <option value="21">21 điểm</option>
-    <option value="25">25 điểm</option>
-  </select>
-
-  <label class="checkbox-row">
-    <input type="checkbox" id="winByTwo" checked>
-    Thắng cách biệt 2 điểm
-  </label>
-
-  <button id="saveRules" class="full">
-    LƯU THỂ THỨC THI ĐẤU
-  </button>
-
-</details>
 
 <div class="match-info">
 
@@ -231,8 +219,15 @@ summary {
   <div class="score" id="scoreA">0</div>
 
   <div class="buttons">
-    <button class="minus" data-key="scoreA" data-step="-1">−</button>
-    <button class="plus" data-key="scoreA" data-step="1">+1</button>
+
+    <button class="minus"
+      data-key="scoreA"
+      data-step="-1">−</button>
+
+    <button class="plus"
+      data-key="scoreA"
+      data-step="1">+1</button>
+
   </div>
 
   <p>SET THẮNG</p>
@@ -240,8 +235,15 @@ summary {
   <div class="set" id="setA">0</div>
 
   <div class="buttons">
-    <button class="minus" data-key="setA" data-step="-1">−</button>
-    <button class="plus" data-key="setA" data-step="1">+</button>
+
+    <button class="minus"
+      data-key="setA"
+      data-step="-1">−</button>
+
+    <button class="plus"
+      data-key="setA"
+      data-step="1">+</button>
+
   </div>
 
 </div>
@@ -253,8 +255,15 @@ summary {
   <div class="score" id="scoreB">0</div>
 
   <div class="buttons">
-    <button class="minus" data-key="scoreB" data-step="-1">−</button>
-    <button class="plus" data-key="scoreB" data-step="1">+1</button>
+
+    <button class="minus"
+      data-key="scoreB"
+      data-step="-1">−</button>
+
+    <button class="plus"
+      data-key="scoreB"
+      data-step="1">+1</button>
+
   </div>
 
   <p>SET THẮNG</p>
@@ -262,8 +271,15 @@ summary {
   <div class="set" id="setB">0</div>
 
   <div class="buttons">
-    <button class="minus" data-key="setB" data-step="-1">−</button>
-    <button class="plus" data-key="setB" data-step="1">+</button>
+
+    <button class="minus"
+      data-key="setB"
+      data-step="-1">−</button>
+
+    <button class="plus"
+      data-key="setB"
+      data-step="1">+</button>
+
   </div>
 
 </div>
@@ -274,6 +290,66 @@ summary {
   RESET ĐIỂM - SET MỚI
 </button>
 
+<details class="panel settings">
+
+<summary>⚙ THỂ THỨC THI ĐẤU</summary>
+
+<label for="pointsPerSet">Điểm mỗi set</label>
+
+<select id="pointsPerSet">
+  <option value="15">15 điểm</option>
+  <option value="21">21 điểm</option>
+  <option value="25">25 điểm</option>
+</select>
+
+<label for="bestOf">Số set tối đa</label>
+
+<select id="bestOf">
+  <option value="1">1 set - Thắng 1</option>
+  <option value="3">3 set - Thắng 2</option>
+  <option value="5">5 set - Thắng 3</option>
+</select>
+
+<label for="finalSetPoints">
+  Điểm set quyết định
+</label>
+
+<select id="finalSetPoints">
+  <option value="15">15 điểm</option>
+  <option value="21">21 điểm</option>
+  <option value="25">25 điểm</option>
+</select>
+
+<label class="checkbox-row">
+
+  <input type="checkbox" id="winByTwo">
+
+  Thắng cách biệt 2 điểm
+
+</label>
+
+<button id="saveRules" class="full">
+  LƯU THỂ THỨC THI ĐẤU
+</button>
+
+</details>
+
+<details class="panel settings">
+
+<summary>⚙ THÔNG TIN GIẢI ĐẤU</summary>
+
+<input id="tournament" placeholder="Tên giải đấu">
+
+<input id="teamA" placeholder="Tên đội A">
+
+<input id="teamB" placeholder="Tên đội B">
+
+<button id="save" class="full">
+  LƯU THÔNG TIN
+</button>
+
+</details>
+
 <button id="resetAll" class="full minus">
   RESET TOÀN BỘ TỶ SỐ
 </button>
@@ -281,6 +357,12 @@ summary {
 <button id="logout" class="full">
   ĐĂNG XUẤT
 </button>
+
+</div>
+
+<div class="version">
+  DUNGSPORT CONTROL V3.1
+</div>
 
 </div>
 
@@ -319,6 +401,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
+
 const board = ref(db, "scoreboard");
 
 const el = id => document.getElementById(id);
@@ -331,12 +414,18 @@ let editingRules = false;
 function refresh() {
 
   el("status").textContent = !authorized
-    ? "Chưa đăng nhập tài khoản điều khiển"
+    ? "CHƯA ĐĂNG NHẬP"
     : connected
-      ? "ĐÃ KẾT NỐI"
-      : "MẤT KẾT NỐI";
+      ? "● ĐÃ KẾT NỐI"
+      : "● MẤT KẾT NỐI";
 
-  document.querySelectorAll("#control button").forEach(b => {
+  el("status").style.color =
+    authorized && connected
+      ? "#2ecc71"
+      : "#ffd700";
+
+  document.querySelectorAll("#control button")
+  .forEach(b => {
     b.disabled = !connected || !authorized;
   });
 
@@ -348,13 +437,17 @@ function getRules(d) {
   const r = d.rules || {};
 
   return {
-    pointsPerSet: [15,21,25].includes(Number(r.pointsPerSet))
+
+    pointsPerSet:
+      [15,21,25].includes(Number(r.pointsPerSet))
       ? Number(r.pointsPerSet) : 25,
 
-    bestOf: [1,3,5].includes(Number(r.bestOf))
+    bestOf:
+      [1,3,5].includes(Number(r.bestOf))
       ? Number(r.bestOf) : 5,
 
-    finalSetPoints: [15,21,25].includes(Number(r.finalSetPoints))
+    finalSetPoints:
+      [15,21,25].includes(Number(r.finalSetPoints))
       ? Number(r.finalSetPoints) : 15,
 
     winByTwo: r.winByTwo !== false
@@ -363,7 +456,7 @@ function getRules(d) {
 
 function updateMatchStatus(d) {
 
-  const rules = getRules(d);
+  const r = getRules(d);
 
   const a = Number(d.scoreA) || 0;
   const b = Number(d.scoreB) || 0;
@@ -374,59 +467,62 @@ function updateMatchStatus(d) {
   const nameA = d.teamA || "ĐỘI A";
   const nameB = d.teamB || "ĐỘI B";
 
-  const setsToWin = Math.ceil(rules.bestOf / 2);
+  const needed = Math.ceil(r.bestOf / 2);
 
-  const currentSet = Math.min(
-    sa + sb + 1,
-    rules.bestOf
+  const finished =
+    sa >= needed || sb >= needed;
+
+  const current = Math.min(
+    sa + sb + (finished ? 0 : 1),
+    r.bestOf
   );
 
   const target =
-    rules.bestOf > 1 &&
-    currentSet === rules.bestOf
-      ? rules.finalSetPoints
-      : rules.pointsPerSet;
+    r.bestOf > 1 &&
+    current === r.bestOf
+      ? r.finalSetPoints
+      : r.pointsPerSet;
 
-  const margin = rules.winByTwo ? 2 : 1;
+  const margin = r.winByTwo ? 2 : 1;
 
   function wins(x,y) {
-    return x >= target && x - y >= margin;
+    return x >= target && x-y >= margin;
   }
 
   el("currentSet").textContent =
-    "SET " + currentSet + " / " + rules.bestOf;
+    "SET " + current + " / " + r.bestOf;
 
   el("targetPoints").textContent =
     "Mục tiêu: " + target + " điểm"
-    + " | Thắng " + setsToWin + " set";
+    + " | Thắng " + needed + " set";
 
   let message = "ĐANG THI ĐẤU";
 
-  if (sa >= setsToWin) {
+  if(sa >= needed) {
 
     message = "🏆 WINNER - " + nameA;
 
-  } else if (sb >= setsToWin) {
+  } else if(sb >= needed) {
 
     message = "🏆 WINNER - " + nameB;
 
-  } else if (wins(a,b)) {
+  } else if(wins(a,b)) {
 
     message = "SET WIN - " + nameA;
 
-  } else if (wins(b,a)) {
+  } else if(wins(b,a)) {
 
     message = "SET WIN - " + nameB;
 
-  } else if (wins(a+1,b)) {
+  } else if(wins(a+1,b)) {
 
-    message = sa === setsToWin-1
+    message = sa === needed-1
       ? "MATCH POINT - " + nameA
       : "SET POINT - " + nameA;
 
-  } else if (wins(b+1,a)) {
+  } else if(wins(b+1,a)) {
 
-    message = sb === setsToWin-1
+    message = sb === needed-1
       ? "MATCH POINT - " + nameB
       : "SET POINT - " + nameB;
   }
@@ -462,7 +558,8 @@ onAuthStateChanged(auth, user => {
 
   if(user && !authorized) {
 
-    alert("Tài khoản không có quyền điều khiển.");
+    alert("Tài khoản không có quyền điều khiển");
+
     signOut(auth);
   }
 
@@ -489,18 +586,19 @@ onValue(board, snap => {
 
   if(!editingRules) {
 
-    const rules = getRules(d);
+    const r = getRules(d);
 
-    el("pointsPerSet").value = rules.pointsPerSet;
-    el("bestOf").value = rules.bestOf;
-    el("finalSetPoints").value = rules.finalSetPoints;
-    el("winByTwo").checked = rules.winByTwo;
+    el("pointsPerSet").value = r.pointsPerSet;
+    el("bestOf").value = r.bestOf;
+    el("finalSetPoints").value = r.finalSetPoints;
+    el("winByTwo").checked = r.winByTwo;
   }
 
   el("nameA").textContent = d.teamA || "ĐỘI A";
   el("nameB").textContent = d.teamB || "ĐỘI B";
 
-  ["scoreA","scoreB","setA","setB"].forEach(k => {
+  ["scoreA","scoreB","setA","setB"]
+  .forEach(k => {
 
     el(k).textContent = d[k] ?? 0;
   });
@@ -512,7 +610,8 @@ onValue(board, snap => {
   alert("Lỗi đọc dữ liệu: " + e.message);
 });
 
-["tournament","teamA","teamB"].forEach(k => {
+["tournament","teamA","teamB"]
+.forEach(k => {
 
   el(k).addEventListener("input", () => {
     editing = true;
@@ -534,11 +633,13 @@ async function write(data) {
   try {
 
     await update(board,data);
+
     return true;
 
   } catch(e) {
 
     alert("Lỗi cập nhật: " + e.message);
+
     return false;
   }
 }
@@ -548,13 +649,16 @@ el("save").onclick = async () => {
   const ok = await write({
 
     tournament: el("tournament").value.trim(),
+
     teamA: el("teamA").value.trim(),
+
     teamB: el("teamB").value.trim()
   });
 
   if(ok) {
 
     editing = false;
+
     alert("Đã lưu thông tin");
   }
 };
@@ -565,24 +669,30 @@ el("saveRules").onclick = async () => {
 
     rules: {
 
-      pointsPerSet: Number(el("pointsPerSet").value),
+      pointsPerSet:
+        Number(el("pointsPerSet").value),
 
-      bestOf: Number(el("bestOf").value),
+      bestOf:
+        Number(el("bestOf").value),
 
-      finalSetPoints: Number(el("finalSetPoints").value),
+      finalSetPoints:
+        Number(el("finalSetPoints").value),
 
-      winByTwo: el("winByTwo").checked
+      winByTwo:
+        el("winByTwo").checked
     }
   });
 
   if(ok) {
 
     editingRules = false;
+
     alert("Đã lưu thể thức thi đấu");
   }
 };
 
-document.querySelectorAll("[data-key]").forEach(b => {
+document.querySelectorAll("[data-key]")
+.forEach(b => {
 
   b.onclick = async () => {
 
@@ -592,7 +702,7 @@ document.querySelectorAll("[data-key]").forEach(b => {
 
       await runTransaction(
 
-        ref(db,"scoreboard/" + b.dataset.key),
+        ref(db, "scoreboard/" + b.dataset.key),
 
         value => Math.max(
 
@@ -626,6 +736,7 @@ el("resetAll").onclick = () => {
   if(confirm("Đưa toàn bộ điểm và set về 0?")) {
 
     write({
+
       scoreA: 0,
       scoreB: 0,
       setA: 0,
