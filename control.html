@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DŨNG SPORT CONTROL V3.1</title>
+<title>DŨNG SPORT CONTROL V4.0</title>
 
 <style>
 * {
@@ -169,6 +169,63 @@ summary {
   font-size: 12px;
   margin-top: 15px;
 }
+.scene-panel {
+  border: 1px solid #ffd700;
+}
+
+.scene-panel h3 {
+  color: #ffd700;
+  font-size: 18px;
+}
+
+#sceneStatus {
+  background: #101820;
+  color: #ffd700;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 12px 0;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.scene-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.scene-grid button {
+  min-height: 60px;
+  font-size: 15px;
+  color: white;
+  border: 3px solid transparent;
+  margin: 0;
+}
+
+.scene-pre {
+  background: #2980b9;
+}
+
+.scene-live {
+  background: #27ae60;
+}
+
+.scene-ads {
+  background: #e67e22;
+}
+
+.scene-result {
+  background: #8e44ad;
+}
+
+.scene-grid button.active {
+  border-color: #ffd700;
+  box-shadow: 0 0 12px #ffd70088;
+}
+
+.scene-panel details {
+  margin-top: 12px;
+}
 </style>
 </head>
 
@@ -176,7 +233,7 @@ summary {
 
 <div class="container">
 
-<h2>DŨNG SPORT LIVE V3.1</h2>
+<h2>DŨNG SPORT LIVE V4.0</h2>
 
 <p>ĐIỀU KHIỂN BẢNG TỶ SỐ</p>
 
@@ -195,6 +252,57 @@ summary {
 <p id="status">Chưa đăng nhập</p>
 
 <div id="control" hidden>
+  <div class="panel scene-panel">
+
+  <h3>ĐIỀU KHIỂN PHÁT SÓNG</h3>
+
+  <div id="sceneStatus">
+    ĐANG HIỂN THỊ: THI ĐẤU
+  </div>
+
+  <div class="scene-grid">
+
+    <button class="scene-pre" data-scene="pre">
+      🔵 TRƯỚC TRẬN
+    </button>
+
+    <button class="scene-live" data-scene="live">
+      🟢 THI ĐẤU
+    </button>
+
+    <button class="scene-ads" data-scene="ads">
+      🟠 QUẢNG CÁO
+    </button>
+
+    <button class="scene-result" data-scene="result">
+      🏆 KẾT QUẢ
+    </button>
+
+  </div>
+
+  <details class="settings">
+
+    <summary>⚙ CÀI ĐẶT QUẢNG CÁO</summary>
+
+    <label for="adImage">
+      Đường dẫn ảnh quảng cáo
+    </label>
+
+    <input id="adImage"
+      type="url"
+      placeholder="https://...">
+
+    <button id="saveAd" class="full">
+      LƯU ẢNH QUẢNG CÁO
+    </button>
+
+    <button id="resetAd" class="full minus">
+      KHÔI PHỤC QUẢNG CÁO MẶC ĐỊNH
+    </button>
+
+  </details>
+
+</div>
 
 <div class="match-info">
 
@@ -361,7 +469,7 @@ summary {
 </div>
 
 <div class="version">
-  DUNGSPORT CONTROL V3.1
+  DUNGSPORT CONTROL V4.0
 </div>
 
 </div>
@@ -746,6 +854,120 @@ el("resetAll").onclick = () => {
 };
 
 el("logout").onclick = () => signOut(auth);
+  // ========================================
+// DUNGSPORT LIVE V4 - SCENE CONTROL
+// ========================================
+
+const sceneNames = {
+  pre: "TRƯỚC TRẬN",
+  live: "THI ĐẤU",
+  ads: "QUẢNG CÁO",
+  result: "KẾT QUẢ"
+};
+
+document.querySelectorAll("[data-scene]")
+.forEach(button => {
+
+  button.onclick = async () => {
+
+    if(!authorized || !connected) return;
+
+    const scene = button.dataset.scene;
+
+    await write({
+      scene: scene
+    });
+  };
+});
+
+onValue(ref(db, "scoreboard/scene"), snap => {
+
+  const value = snap.val();
+
+  const scene = Object.hasOwn(sceneNames, value)
+    ? value : "live";
+
+  el("sceneStatus").textContent =
+    "ĐANG HIỂN THỊ: " + sceneNames[scene];
+
+  document.querySelectorAll("[data-scene]")
+  .forEach(button => {
+
+    button.classList.toggle(
+      "active",
+      button.dataset.scene === scene
+    );
+  });
+});
+
+let editingAd = false;
+
+el("adImage").addEventListener("input", () => {
+  editingAd = true;
+});
+
+onValue(ref(db, "scoreboard/adImage"), snap => {
+
+  if(!editingAd) {
+    el("adImage").value = snap.val() || "";
+  }
+});
+
+el("saveAd").onclick = async () => {
+
+  const url = el("adImage").value.trim();
+
+  if(!url) {
+
+    alert("Hãy nhập đường dẫn ảnh quảng cáo");
+
+    return;
+  }
+
+  try {
+
+    const parsed = new URL(url);
+
+    if(parsed.protocol !== "https:") {
+      throw new Error("HTTPS required");
+    }
+
+  } catch(e) {
+
+    alert("Đường dẫn ảnh phải là URL HTTPS hợp lệ");
+
+    return;
+  }
+
+  const ok = await write({
+    adImage: url
+  });
+
+  if(ok) {
+
+    editingAd = false;
+
+    alert("Đã lưu ảnh quảng cáo");
+  }
+};
+
+el("resetAd").onclick = async () => {
+
+  if(!confirm("Khôi phục quảng cáo Dũng Sport?")) {
+    return;
+  }
+
+  const ok = await write({
+    adImage: ""
+  });
+
+  if(ok) {
+
+    editingAd = false;
+
+    el("adImage").value = "";
+  }
+};
 
 </script>
 
