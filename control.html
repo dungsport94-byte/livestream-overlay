@@ -292,3 +292,353 @@ el("logout").onclick = () => signOut(auth);
 </script>
 </body>
 </html>
+<label for="bestOf">Thể thức thi đấu</label>
+
+  <select id="bestOf">
+    <option value="1">1 set - Thắng 1</option>
+    <option value="3">3 set - Thắng 2</option>
+    <option value="5" selected>5 set - Thắng 3</option>
+  </select>
+
+  <label for="finalSetPoints">Điểm set quyết định</label>
+
+  <select id="finalSetPoints">
+    <option value="15" selected>15 điểm</option>
+    <option value="21">21 điểm</option>
+    <option value="25">25 điểm</option>
+  </select>
+
+  <label class="checkbox-row">
+    <input type="checkbox" id="winByTwo" checked>
+    Thắng cách biệt 2 điểm
+  </label>
+
+  <button id="saveRules" class="full">
+    LƯU THỂ THỨC THI ĐẤU
+  </button>
+
+</details>
+
+<div class="match-info">
+
+  <div id="currentSet">SET 1</div>
+
+  <div id="targetPoints">
+    Mục tiêu: 25 điểm
+  </div>
+
+  <div id="matchStatus">
+    ĐANG THI ĐẤU
+  </div>
+
+</div>
+
+<div class="teams">
+
+<div class="panel">
+
+  <h3 id="nameA">ĐỘI A</h3>
+
+  <div class="score" id="scoreA">0</div>
+
+  <div class="buttons">
+    <button class="minus" data-key="scoreA" data-step="-1">−</button>
+    <button class="plus" data-key="scoreA" data-step="1">+1</button>
+  </div>
+
+  <p>SET THẮNG</p>
+
+  <div class="set" id="setA">0</div>
+
+  <div class="buttons">
+    <button class="minus" data-key="setA" data-step="-1">−</button>
+    <button class="plus" data-key="setA" data-step="1">+</button>
+  </div>
+
+</div>
+
+<div class="panel">
+
+  <h3 id="nameB">ĐỘI B</h3>
+
+  <div class="score" id="scoreB">0</div>
+
+  <div class="buttons">
+    <button class="minus" data-key="scoreB" data-step="-1">−</button>
+    <button class="plus" data-key="scoreB" data-step="1">+1</button>
+  </div>
+
+  <p>SET THẮNG</p>
+
+  <div class="set" id="setB">0</div>
+
+  <div class="buttons">
+    <button class="minus" data-key="setB" data-step="-1">−</button>
+    <button class="plus" data-key="setB" data-step="1">+</button>
+  </div>
+
+</div>
+
+</div>
+
+<button id="resetScore" class="full">
+  RESET ĐIỂM - SET MỚI
+</button>
+
+<button id="resetAll" class="full minus">
+  RESET TOÀN BỘ TỶ SỐ
+</button>
+
+<button id="logout" class="full">
+  ĐĂNG XUẤT
+</button>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+  getDatabase,
+  ref,
+  onValue,
+  update,
+  runTransaction
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBUekYYGFRM_Q_AiU8BoxwCeAXX0m7ll-4",
+  authDomain: "dungsport-scoreboard.firebaseapp.com",
+  databaseURL: "https://dungsport-scoreboard-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "dungsport-scoreboard",
+  storageBucket: "dungsport-scoreboard.firebasestorage.app",
+  messagingSenderId: "812909558488",
+  appId: "1:812909558488:web:2a9bd69021669c506835ad"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const board = ref(db, "scoreboard");
+
+const el = id => document.getElementById(id);
+
+let connected = false;
+let authorized = false;
+let editing = false;
+let editingRules = false;
+
+function refresh() {
+
+  el("status").textContent = !authorized
+    ? "Chưa đăng nhập tài khoản điều khiển"
+    : connected
+      ? "ĐÃ KẾT NỐI"
+      : "MẤT KẾT NỐI";
+
+  document.querySelectorAll("#control button").forEach(b => {
+    b.disabled = !connected || !authorized;
+  });
+
+  el("logout").disabled = false;
+}
+
+function getRules(d) {
+
+  const r = d.rules || {};
+
+  return {
+    pointsPerSet: [15,21,25].includes(Number(r.pointsPerSet))
+      ? Number(r.pointsPerSet) : 25,
+
+    bestOf: [1,3,5].includes(Number(r.bestOf))
+      ? Number(r.bestOf) : 5,
+
+    finalSetPoints: [15,21,25].includes(Number(r.finalSetPoints))
+      ? Number(r.finalSetPoints) : 15,
+
+    winByTwo: r.winByTwo !== false
+  };
+}
+
+function updateMatchStatus(d) {
+
+  const rules = getRules(d);
+
+  const a = Number(d.scoreA) || 0;
+  const b = Number(d.scoreB) || 0;
+
+  const sa = Number(d.setA) || 0;
+  const sb = Number(d.setB) || 0;
+
+  const nameA = d.teamA || "ĐỘI A";
+  const nameB = d.teamB || "ĐỘI B";
+
+  const setsToWin = Math.ceil(rules.bestOf / 2);
+
+  const currentSet = Math.min(
+    sa + sb + 1,
+    rules.bestOf
+  );
+
+  const target =
+    rules.bestOf > 1 &&
+    currentSet === rules.bestOf
+      ? rules.finalSetPoints
+      : rules.pointsPerSet;
+
+  const margin = rules.winByTwo ? 2 : 1;
+
+  function wins(x,y) {
+    return x >= target && x - y >= margin;
+  }
+
+  el("currentSet").textContent =
+    "SET " + currentSet + " / " + rules.bestOf;
+
+  el("targetPoints").textContent =
+    "Mục tiêu: " + target + " điểm"
+    + " | Thắng " + setsToWin + " set";
+
+  let message = "ĐANG THI ĐẤU";
+
+  if (sa >= setsToWin) {
+
+    message = "🏆 WINNER - " + nameA;
+
+  } else if (sb >= setsToWin) {
+
+    message = "🏆 WINNER - " + nameB;
+
+  } else if (wins(a,b)) {
+
+    message = "SET WIN - " + nameA;
+
+  } else if (wins(b,a)) {
+
+    message = "SET WIN - " + nameB;
+
+  } else if (wins(a+1,b)) {
+
+    message = sa === setsToWin-1
+      ? "MATCH POINT - " + nameA
+      : "SET POINT - " + nameA;
+
+  } else if (wins(b+1,a)) {
+
+    message = sb === setsToWin-1
+      ? "MATCH POINT - " + nameB
+      : "SET POINT - " + nameB;
+  }
+
+  el("matchStatus").textContent = message;
+}
+
+el("loginBtn").onclick = async () => {
+
+  try {
+
+    await signInWithEmailAndPassword(
+      auth,
+      el("email").value.trim(),
+      el("password").value
+    );
+
+    el("password").value = "";
+
+  } catch(e) {
+
+    alert("Đăng nhập thất bại: " + e.message);
+  }
+};
+
+onAuthStateChanged(auth, user => {
+
+  authorized =
+    user?.uid === "IHAbetOJ5sgDVXBGJwMZnnlrDRp2";
+
+  el("login").hidden = authorized;
+  el("control").hidden = !authorized;
+  if(user && !authorized) {
+
+    alert("Tài khoản không có quyền điều khiển.");
+    signOut(auth);
+  }
+
+  refresh();
+});
+
+onValue(ref(db, ".info/connected"), snap => {
+
+  connected = snap.val() === true;
+
+  refresh();
+});
+
+onValue(board, snap => {
+
+  const d = snap.val() || {};
+
+  if(!editing) {
+
+    el("tournament").value = d.tournament || "";
+    el("teamA").value = d.teamA || "";
+    el("teamB").value = d.teamB || "";
+  }
+
+  if(!editingRules) {
+
+    const rules = getRules(d);
+
+    el("pointsPerSet").value = rules.pointsPerSet;
+    el("bestOf").value = rules.bestOf;
+    el("finalSetPoints").value = rules.finalSetPoints;
+    el("winByTwo").checked = rules.winByTwo;
+  }
+
+  el("nameA").textContent = d.teamA || "ĐỘI A";
+  el("nameB").textContent = d.teamB || "ĐỘI B";
+
+  ["scoreA","scoreB","setA","setB"].forEach(k => {
+
+    el(k).textContent = d[k] ?? 0;
+  });
+
+  updateMatchStatus(d);
+
+}, e => {
+
+  alert("Lỗi đọc dữ liệu: " + e.message);
+});
+
+["tournament","teamA","teamB"].forEach(k => {
+
+  el(k).addEventListener("input", () => {
+    editing = true;
+  });
+});
+
+["pointsPerSet","bestOf","finalSetPoints","winByTwo"]
+.forEach(k => {
+
+  el(k).addEventListener("change", () => {
+    editingRules = true;
+  });
+});
+
+async function write(data) {
+
+  if(!authorized || !connected) return false;
+
+  t
