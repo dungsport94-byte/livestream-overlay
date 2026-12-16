@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DUNG SPORT LIVE OVERLAY 2.0</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+}
+
+#overlay {
+    position: fixed;
+    width: 1920px;
+    height: 1080px;
+    left: 0;
+    top: 0;
+    transform-origin: top left;
+    background: transparent;
+}
+
+#scoreboard {
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    width: 480px;
+    height: 180px;
+    border: none;
+    background: transparent;
+    pointer-events: none;
+}
+
+#advertising {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 1920px;
+    height: 60px;
+    border: none;
+    background: transparent;
+    pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="overlay">
+
+    <iframe
+        id="scoreboard"
+        src="./scoreboard.html"
+        scrolling="no">
+    </iframe>
+
+    <iframe
+        id="advertising"
+        src="./index.html"
+        scrolling="no">
+    </iframe>
+
+</div>
+
+<script>
+function resizeOverlay() {
+    const overlay = document.getElementById("overlay");
+
+    const scale = Math.min(
+        window.innerWidth / 1920,
+        window.innerHeight / 1080
+    );
+
+    overlay.style.transform = `scale(${scale})`;
+
+    overlay.style.left =
+        (window.innerWidth - 1920 * scale) / 2 + "px";
+
+    overlay.style.top =
+        (window.innerHeight - 1080 * scale) / 2 + "px";
+}
+
+window.addEventListener("resize", resizeOverlay);
+window.addEventListener("orientationchange", resizeOverlay);
+
+resizeOverlay();
+</script>
+
+</body>
+</html>
