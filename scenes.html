@@ -3,12 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DUNGSPORT LIVE SCENES V4</title>
+<title>DUNGSPORT LIVE SCENES V5.0</title>
 
 <style>
 
 * {
     box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
 }
 
 html, body {
@@ -73,13 +77,32 @@ html, body {
     background: #ffffff12;
     border: 2px solid #ffffff33;
     border-radius: 24px;
-    padding: 45px 20px;
+    padding: 25px 20px;
     min-width: 0;
 }
 
+/* LOGO HAI ĐỘI V5.0 */
+
 .team-icon {
+    width: 11vw;
+    height: 11vw;
+    max-height: 21vh;
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.team-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 10px #0005);
+}
+
+.team-icon span {
     font-size: 5vw;
-    margin-bottom: 20px;
+    line-height: 1;
 }
 
 .team-name {
@@ -98,7 +121,8 @@ html, body {
 .rules {
     font-size: 1.8vw;
     color: #dddddd;
-    margin-top: 35px;
+    margin-top: 25px;
+    width: 92%;
 }
 
 .status {
@@ -111,6 +135,8 @@ html, body {
     font-size: 2.2vw;
     font-weight: 900;
 }
+
+/* QUẢNG CÁO */
 
 .ad-title {
     color: #ffd700;
@@ -146,8 +172,45 @@ html, body {
     display: none;
 }
 
+/* MÀN HÌNH KẾT QUẢ V5.0 */
+
+.winner-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 35px;
+}
+
 .trophy {
-    font-size: 8vw;
+    font-size: 7vw;
+    line-height: 1;
+}
+
+#result.active .trophy {
+    animation: trophyPop .8s ease-out;
+}
+
+.winner-logo {
+    width: 10vw;
+    height: 10vw;
+    max-height: 20vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.winner-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 15px #ffd70055);
+}
+
+.winner-logo span {
+    font-size: 5vw;
+}
+
+#result.active .winner-logo {
     animation: trophyPop .8s ease-out;
 }
 
@@ -226,15 +289,41 @@ html, body {
     <div class="match">
 
         <div class="team">
-            <div class="team-icon">🏐</div>
-            <div class="team-name" id="preA">ĐỘI A</div>
+
+            <div class="team-icon">
+
+                <img id="preLogoA"
+                     alt="Logo đội A"
+                     hidden>
+
+                <span id="preDefaultA">🏐</span>
+
+            </div>
+
+            <div class="team-name" id="preA">
+                ĐỘI A
+            </div>
+
         </div>
 
         <div class="vs">VS</div>
 
         <div class="team">
-            <div class="team-icon">🏐</div>
-            <div class="team-name" id="preB">ĐỘI B</div>
+
+            <div class="team-icon">
+
+                <img id="preLogoB"
+                     alt="Logo đội B"
+                     hidden>
+
+                <span id="preDefaultB">🏐</span>
+
+            </div>
+
+            <div class="team-name" id="preB">
+                ĐỘI B
+            </div>
+
         </div>
 
     </div>
@@ -275,7 +364,23 @@ html, body {
 
 <div class="scene" id="result">
 
-    <div class="trophy">🏆</div>
+    <div class="winner-header">
+
+        <div class="trophy">🏆</div>
+
+        <div class="winner-logo"
+             id="winnerLogoBox"
+             hidden>
+
+            <img id="winnerLogo"
+                 alt="Logo đội chiến thắng"
+                 hidden>
+
+            <span id="winnerDefault">🏐</span>
+
+        </div>
+
+    </div>
 
     <div class="winner-label" id="resultLabel">
         KẾT QUẢ TRẬN ĐẤU
@@ -317,10 +422,68 @@ const el = id => document.getElementById(id);
 
 let previousScene = "";
 let previousWinner = "";
+let currentAd = null;
 
 const params = new URLSearchParams(location.search);
-
 const preview = params.get("preview");
+
+// ========================================
+// QUẢN LÝ LOGO V5.0
+// ========================================
+
+const logoCache = new Map();
+
+function updateLogo(imageId, fallbackId, source) {
+
+    const img = el(imageId);
+    const fallback = el(fallbackId);
+
+    const valid =
+        typeof source === "string" &&
+        source.startsWith("data:image/png;base64,") &&
+        source.length <= 120000;
+
+    const value = valid ? source : "";
+
+    if(logoCache.get(imageId) === value) return;
+
+    logoCache.set(imageId, value);
+
+    img.onload = null;
+    img.onerror = null;
+
+    img.hidden = true;
+    fallback.hidden = false;
+
+    if(!value) {
+
+        img.removeAttribute("src");
+
+        return;
+    }
+
+    img.onload = () => {
+
+        if(logoCache.get(imageId) !== value) return;
+
+        img.hidden = false;
+        fallback.hidden = true;
+    };
+
+    img.onerror = () => {
+
+        if(logoCache.get(imageId) !== value) return;
+
+        img.hidden = true;
+        fallback.hidden = false;
+    };
+
+    img.src = value;
+}
+
+// ========================================
+// HIỆU ỨNG PHÁO GIẤY
+// ========================================
 
 function celebrate() {
 
@@ -355,6 +518,10 @@ function celebrate() {
     }
 }
 
+// ========================================
+// CHUYỂN CẢNH
+// ========================================
+
 function showScene(scene, winner) {
 
     if(scene !== previousScene) {
@@ -363,13 +530,15 @@ function showScene(scene, winner) {
         .forEach(s => s.classList.remove("active"));
 
         if(["pre","ads","result"].includes(scene)) {
+
             el(scene).classList.add("active");
         }
+    }
 
-        if(scene !== "result") {
-            document.querySelectorAll(".confetti")
-            .forEach(p => p.remove());
-        }
+    if(scene !== "result" || !winner) {
+
+        document.querySelectorAll(".confetti")
+        .forEach(p => p.remove());
     }
 
     if(scene === "result" && winner &&
@@ -382,6 +551,63 @@ function showScene(scene, winner) {
     previousScene = scene;
     previousWinner = winner;
 }
+
+// ========================================
+// QUẢNG CÁO
+// ========================================
+
+function updateAd(source) {
+
+    const image = el("adImage");
+
+    let value = "";
+
+    try {
+
+        const url = new URL(source);
+
+        if(url.protocol === "https:") {
+            value = url.href;
+        }
+
+    } catch(e) {}
+
+    if(currentAd === value) return;
+
+    currentAd = value;
+
+    image.onload = null;
+    image.onerror = null;
+
+    image.style.display = "none";
+
+    if(!value) {
+
+        image.removeAttribute("src");
+
+        return;
+    }
+
+    image.onload = () => {
+
+        if(currentAd === value) {
+            image.style.display = "block";
+        }
+    };
+
+    image.onerror = () => {
+
+        if(currentAd === value) {
+            image.style.display = "none";
+        }
+    };
+
+    image.src = value;
+}
+
+// ========================================
+// ĐỒNG BỘ FIREBASE
+// ========================================
 
 onValue(ref(db,"scoreboard"), snapshot => {
 
@@ -405,13 +631,31 @@ onValue(ref(db,"scoreboard"), snapshot => {
 
     const needed = Math.ceil(bestOf / 2);
 
-    const scene = preview || d.scene || "live";
+    const requestedScene = preview || d.scene || "live";
+
+    const scene =
+        ["pre","live","ads","result"].includes(requestedScene)
+        ? requestedScene : "live";
+
+    // THÔNG TIN TRƯỚC TRẬN
 
     el("preTournament").textContent =
         d.tournament || "GIẢI BÓNG CHUYỀN";
 
     el("preA").textContent = teamA;
     el("preB").textContent = teamB;
+
+    updateLogo(
+        "preLogoA",
+        "preDefaultA",
+        d.logoA
+    );
+
+    updateLogo(
+        "preLogoB",
+        "preDefaultB",
+        d.logoB
+    );
 
     el("preRules").textContent =
         bestOf + " SET • " +
@@ -424,14 +668,24 @@ onValue(ref(db,"scoreboard"), snapshot => {
         ? " • CÁCH BIỆT 2 ĐIỂM"
         : "");
 
+    // XÁC ĐỊNH ĐỘI CHIẾN THẮNG
+
     let winner = "";
+    let winnerSide = "";
+    let winnerSource = "";
 
     if(setA >= needed && setB < needed) {
+
         winner = teamA;
+        winnerSide = "A";
+        winnerSource = d.logoA;
     }
 
     else if(setB >= needed && setA < needed) {
+
         winner = teamB;
+        winnerSide = "B";
+        winnerSource = d.logoB;
     }
 
     el("resultLabel").textContent = winner
@@ -441,26 +695,27 @@ onValue(ref(db,"scoreboard"), snapshot => {
     el("winnerName").textContent = winner
         || "CHƯA XÁC ĐỊNH ĐỘI THẮNG";
 
+    el("winnerLogoBox").hidden = !winnerSide;
+
+    updateLogo(
+        "winnerLogo",
+        "winnerDefault",
+        winnerSource
+    );
+
     el("finalScore").textContent =
         setA + " - " + setB;
 
     el("resultTeams").textContent =
         teamA + "  —  " + teamB;
 
-    const image = el("adImage");
+    // CẬP NHẬT QUẢNG CÁO
 
-    if(d.adImage) {
+    updateAd(d.adImage);
 
-        image.src = d.adImage;
-        image.style.display = "block";
+    // HIỂN THỊ MÀN HÌNH
 
-    } else {
-
-        image.removeAttribute("src");
-        image.style.display = "none";
-    }
-
-    showScene(scene, winner);
+    showScene(scene, winnerSide);
 
 }, error => {
 
