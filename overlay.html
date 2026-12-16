@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DUNG SPORT LIVE OVERLAY 2.0</title>
+<title>DUNG SPORT LIVE OVERLAY 4.0</title>
 
 <style>
 * {
@@ -50,6 +50,30 @@ html, body {
     background: transparent;
     pointer-events: none;
 }
+
+#logo {
+    position: absolute;
+    top: 2%;
+    right: 1.5%;
+    width: 7%;
+    height: auto;
+    object-fit: contain;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+#scenes {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1920px;
+    height: 1080px;
+    border: none;
+    background: transparent;
+    z-index: 10000;
+    pointer-events: none;
+}
+
 </style>
 </head>
 
@@ -57,21 +81,13 @@ html, body {
 
 <div id="overlay">
 
-    <img src="./IMG_7891.jpeg"
-    style="
-        position: absolute;
-        top: 2%;
-        right: 1.5%;
-        width: 7%;
-        height: auto;
-        object-fit: contain;
-        z-index: 9999;
-        pointer-events: none;
-    ">
+    <img
+        id="logo"
+        src="./IMG_7891.jpeg">
 
     <iframe
         id="scoreboard"
-        src="./scoreboard.html"
+        src="./scoreboard.html?v=40"
         scrolling="no">
     </iframe>
 
@@ -81,18 +97,29 @@ html, body {
         scrolling="no">
     </iframe>
 
+    <iframe
+        id="scenes"
+        src="./scenes.html?v=50"
+        scrolling="no"
+        allowtransparency="true">
+    </iframe>
+
 </div>
 
 <script>
+
 function resizeOverlay() {
-    const overlay = document.getElementById("overlay");
+
+    const overlay =
+        document.getElementById("overlay");
 
     const scale = Math.min(
         window.innerWidth / 1920,
         window.innerHeight / 1080
     );
 
-    overlay.style.transform = `scale(${scale})`;
+    overlay.style.transform =
+        `scale(${scale})`;
 
     overlay.style.left =
         (window.innerWidth - 1920 * scale) / 2 + "px";
@@ -101,10 +128,18 @@ function resizeOverlay() {
         (window.innerHeight - 1080 * scale) / 2 + "px";
 }
 
-window.addEventListener("resize", resizeOverlay);
-window.addEventListener("orientationchange", resizeOverlay);
+window.addEventListener(
+    "resize",
+    resizeOverlay
+);
+
+window.addEventListener(
+    "orientationchange",
+    resizeOverlay
+);
 
 resizeOverlay();
+
 </script>
 
 </body>
