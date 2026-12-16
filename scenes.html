@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DUNGSPORT LIVE SCENES V4</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+.scene {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    background: radial-gradient(
+        ellipse at center,
+        #234e78,
+        #101820 75%
+    );
+}
+
+.scene.active {
+    display: flex;
+    animation: fadeIn .5s ease-out;
+}
+
+.logo {
+    position: absolute;
+    top: 4%;
+    width: 8%;
+    max-height: 15%;
+    object-fit: contain;
+}
+
+.tournament {
+    position: absolute;
+    top: 21%;
+    width: 90%;
+    font-size: 3vw;
+    font-weight: 900;
+    color: #ffd700;
+    text-transform: uppercase;
+}
+
+.match {
+    display: grid;
+    grid-template-columns: 1fr 160px 1fr;
+    align-items: center;
+    width: 85%;
+    gap: 30px;
+    margin-top: 80px;
+}
+
+.team {
+    background: #ffffff12;
+    border: 2px solid #ffffff33;
+    border-radius: 24px;
+    padding: 45px 20px;
+    min-width: 0;
+}
+
+.team-icon {
+    font-size: 5vw;
+    margin-bottom: 20px;
+}
+
+.team-name {
+    font-size: 3.5vw;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+
+.vs {
+    color: #ffd700;
+    font-size: 5vw;
+    font-weight: 900;
+    font-style: italic;
+}
+
+.rules {
+    font-size: 1.8vw;
+    color: #dddddd;
+    margin-top: 35px;
+}
+
+.status {
+    position: absolute;
+    bottom: 7%;
+    background: #ffd700;
+    color: #101820;
+    padding: 20px 60px;
+    border-radius: 10px;
+    font-size: 2.2vw;
+    font-weight: 900;
+}
+
+.ad-title {
+    color: #ffd700;
+    font-size: 4vw;
+    font-weight: 900;
+}
+
+.ad-logo {
+    width: 18%;
+    max-height: 40%;
+    object-fit: contain;
+    margin: 30px;
+}
+
+.ad-text {
+    font-size: 3vw;
+    font-weight: bold;
+}
+
+.ad-contact {
+    color: #ffd700;
+    font-size: 2.5vw;
+    margin-top: 20px;
+}
+
+.ad-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #101820;
+    display: none;
+}
+
+.trophy {
+    font-size: 8vw;
+    animation: trophyPop .8s ease-out;
+}
+
+.winner-label {
+    color: #ffd700;
+    font-size: 3vw;
+    font-weight: 900;
+    margin: 20px;
+}
+
+.winner-name {
+    font-size: 5vw;
+    font-weight: 900;
+    width: 90%;
+    overflow-wrap: anywhere;
+}
+
+.final-score {
+    color: #ffd700;
+    font-size: 7vw;
+    font-weight: 900;
+    margin: 20px;
+}
+
+.result-teams {
+    font-size: 2vw;
+    width: 90%;
+}
+
+.confetti {
+    position: absolute;
+    top: -30px;
+    width: 15px;
+    height: 25px;
+    pointer-events: none;
+    animation: fall 4s linear forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes trophyPop {
+    from { transform: scale(.3); }
+    to { transform: scale(1); }
+}
+
+@keyframes fall {
+    from {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateY(120vh) rotate(1080deg);
+        opacity: 0;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- MÀN HÌNH TRƯỚC TRẬN -->
+
+<div class="scene" id="pre">
+
+    <img class="logo" src="./IMG_7891.jpeg">
+
+    <div class="tournament" id="preTournament">
+        TÊN GIẢI ĐẤU
+    </div>
+
+    <div class="match">
+
+        <div class="team">
+            <div class="team-icon">🏐</div>
+            <div class="team-name" id="preA">ĐỘI A</div>
+        </div>
+
+        <div class="vs">VS</div>
+
+        <div class="team">
+            <div class="team-icon">🏐</div>
+            <div class="team-name" id="preB">ĐỘI B</div>
+        </div>
+
+    </div>
+
+    <div class="rules" id="preRules"></div>
+
+    <div class="status">
+        TRẬN ĐẤU SẮP BẮT ĐẦU
+    </div>
+
+</div>
+
+
+<!-- MÀN HÌNH QUẢNG CÁO -->
+
+<div class="scene" id="ads">
+
+    <div class="ad-title">
+        NHÀ TÀI TRỢ
+    </div>
+
+    <img class="ad-logo" src="./IMG_7891.jpeg">
+
+    <div class="ad-text">
+        DŨNG SPORT
+    </div>
+
+    <div class="ad-contact">
+        HOTLINE: 0365 737 456
+    </div>
+
+    <img id="adImage" class="ad-image">
+
+</div>
+
+
+<!-- MÀN HÌNH KẾT QUẢ -->
+
+<div class="scene" id="result">
+
+    <div class="trophy">🏆</div>
+
+    <div class="winner-label" id="resultLabel">
+        KẾT QUẢ TRẬN ĐẤU
+    </div>
+
+    <div class="winner-name" id="winnerName"></div>
+
+    <div class="final-score" id="finalScore">
+        0 - 0
+    </div>
+
+    <div class="result-teams" id="resultTeams"></div>
+
+</div>
+
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import { getDatabase, ref, onValue }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBUekYYGFRM_Q_AiU8BoxwCeAXX0m7ll-4",
+    authDomain: "dungsport-scoreboard.firebaseapp.com",
+    databaseURL: "https://dungsport-scoreboard-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "dungsport-scoreboard",
+    storageBucket: "dungsport-scoreboard.firebasestorage.app",
+    messagingSenderId: "812909558488",
+    appId: "1:812909558488:web:2a9bd69021669c506835ad"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const el = id => document.getElementById(id);
+
+let previousScene = "";
+let previousWinner = "";
+
+const params = new URLSearchParams(location.search);
+
+const preview = params.get("preview");
+
+function celebrate() {
+
+    const colors = [
+        "#ffd700",
+        "#ffffff",
+        "#e74c3c",
+        "#2ecc71",
+        "#3498db"
+    ];
+
+    document.querySelectorAll(".confetti")
+    .forEach(p => p.remove());
+
+    for(let i = 0; i < 80; i++) {
+
+        const piece = document.createElement("div");
+
+        piece.className = "confetti";
+
+        piece.style.left = Math.random()*100 + "%";
+
+        piece.style.background =
+            colors[i % colors.length];
+
+        piece.style.animationDelay =
+            Math.random()*1.5 + "s";
+
+        el("result").appendChild(piece);
+
+        setTimeout(() => piece.remove(), 6000);
+    }
+}
+
+function showScene(scene, winner) {
+
+    if(scene !== previousScene) {
+
+        document.querySelectorAll(".scene")
+        .forEach(s => s.classList.remove("active"));
+
+        if(["pre","ads","result"].includes(scene)) {
+            el(scene).classList.add("active");
+        }
+
+        if(scene !== "result") {
+            document.querySelectorAll(".confetti")
+            .forEach(p => p.remove());
+        }
+    }
+
+    if(scene === "result" && winner &&
+       (previousScene !== scene ||
+        previousWinner !== winner)) {
+
+        celebrate();
+    }
+
+    previousScene = scene;
+    previousWinner = winner;
+}
+
+onValue(ref(db,"scoreboard"), snapshot => {
+
+    const d = snapshot.val() || {};
+    const r = d.rules || {};
+
+    const teamA = d.teamA || "ĐỘI A";
+    const teamB = d.teamB || "ĐỘI B";
+
+    const setA = Number(d.setA) || 0;
+    const setB = Number(d.setB) || 0;
+
+    const bestOf = [1,3,5].includes(Number(r.bestOf))
+        ? Number(r.bestOf) : 5;
+
+    const points = [15,21,25].includes(Number(r.pointsPerSet))
+        ? Number(r.pointsPerSet) : 25;
+
+    const finalPoints = [15,21,25].includes(Number(r.finalSetPoints))
+        ? Number(r.finalSetPoints) : 15;
+
+    const needed = Math.ceil(bestOf / 2);
+
+    const scene = preview || d.scene || "live";
+
+    el("preTournament").textContent =
+        d.tournament || "GIẢI BÓNG CHUYỀN";
+
+    el("preA").textContent = teamA;
+    el("preB").textContent = teamB;
+
+    el("preRules").textContent =
+        bestOf + " SET • " +
+        points + " ĐIỂM/SET • THẮNG " +
+        needed + " SET" +
+        (bestOf > 1
+        ? " • SET QUYẾT ĐỊNH: " + finalPoints
+        : "") +
+        (r.winByTwo !== false
+        ? " • CÁCH BIỆT 2 ĐIỂM"
+        : "");
+
+    let winner = "";
+
+    if(setA >= needed && setB < needed) {
+        winner = teamA;
+    }
+
+    else if(setB >= needed && setA < needed) {
+        winner = teamB;
+    }
+
+    el("resultLabel").textContent = winner
+        ? "ĐỘI CHIẾN THẮNG"
+        : "TỶ SỐ SET HIỆN TẠI";
+
+    el("winnerName").textContent = winner
+        || "CHƯA XÁC ĐỊNH ĐỘI THẮNG";
+
+    el("finalScore").textContent =
+        setA + " - " + setB;
+
+    el("resultTeams").textContent =
+        teamA + "  —  " + teamB;
+
+    const image = el("adImage");
+
+    if(d.adImage) {
+
+        image.src = d.adImage;
+        image.style.display = "block";
+
+    } else {
+
+        image.removeAttribute("src");
+        image.style.display = "none";
+    }
+
+    showScene(scene, winner);
+
+}, error => {
+
+    console.error("Firebase:", error);
+});
+
+</script>
+
+</body>
+</html>
