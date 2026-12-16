@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DŨNG SPORT CONTROL V7.1</title>
+<title>DŨNG SPORT CONTROL V7.2</title>
 
 <style>
 * {
@@ -233,7 +233,7 @@ summary {
 
 <div class="container">
 
-<h2>DŨNG SPORT LIVE V7.1</h2>
+<h2>DŨNG SPORT LIVE V7.2</h2>
 
 <p>ĐIỀU KHIỂN BẢNG TỶ SỐ</p>
 
@@ -252,7 +252,7 @@ summary {
 <p id="status">Chưa đăng nhập</p>
 
 <div id="control" hidden>
-<div class="panel"><button id="volMode">🏐 BÓNG CHUYỀN</button> <button id="footMode">⚽ BÓNG ĐÁ</button><div id="sportStatus"></div></div>
+<div class="panel"><button id="volMode">🏐 BÓNG CHUYỀN</button> <button id="footMode">⚽ BÓNG ĐÁ</button><div id="sportStatus"></div></div><details class="panel"><summary>⚙ CÀI ĐẶT HIỂN THỊ BẢNG TỶ SỐ</summary><p>Bóng đá</p><select id="sizeFootball"><option value="60">60%</option><option value="70">70%</option><option value="75">75%</option><option value="85">85%</option><option value="100">100%</option></select><p>Bóng chuyền</p><select id="sizeVolleyball"><option value="60">60%</option><option value="70">70%</option><option value="75">75%</option><option value="85">85%</option><option value="100">100%</option></select><p id="sizeStatus" role="status"></p><button id="saveSizes" class="full">LƯU KÍCH THƯỚC</button></details>
   <div class="panel" id="football" hidden><h3>⚽ ĐIỀU KHIỂN BÓNG ĐÁ</h3><h2 id="fScore"></h2><div id="fClock"></div><div id="fPeriod"></div><div id="fWarning" role="status"></div><div class="buttons"><button id="faMinus" class="minus">A −</button><button id="faPlus" class="plus">A +</button><button id="fbMinus" class="minus">B −</button><button id="fbPlus" class="plus">B +</button></div><label>Phút mỗi hiệp</label><input id="fMinutes" type="number" min="1" max="45" value="25"><button id="fSaveMinutes">Lưu thời lượng</button><select id="fHalf"><option value="1">Hiệp 1</option><option value="2">Hiệp 2</option><option value="3">Hiệp phụ 1</option><option value="4">Hiệp phụ 2</option><option value="5">Luân lưu</option></select><label>Đồng hồ hiệp 2</label><select id="fClockMode"><option value="0">Bắt đầu từ 00:00</option><option value="1">Tiếp nối thời lượng hiệp 1</option></select><button id="fSetHalf">Chọn hiệp (reset đồng hồ)</button><button id="fStart">Bắt đầu / tiếp tục</button><button id="fPause">Tạm dừng</button><button id="fBreak" class="full">NGHỈ GIỮA HIỆP</button><button id="fLive" class="plus full">TRỞ LẠI THI ĐẤU</button><div class="fgrid"><label>Phút<input id="fTime" type="number" min="0" max="120" inputmode="numeric" placeholder="24"></label><label>Giây<input id="fTimeSec" type="number" min="0" max="59" inputmode="numeric" placeholder="00"></label></div><button id="fSetTime">Đặt thời gian</button><input id="fAdded" type="number" min="0" max="30" placeholder="Bù giờ (phút)"><button id="fSaveAdded">Lưu bù giờ</button><select id="fSide"><option>A</option><option>B</option></select><select id="fEvent"><option>THẺ VÀNG</option><option>THẺ ĐỎ</option><option>THAY NGƯỜI</option><option>GOAL</option></select><input id="fPlayer" placeholder="Tên / số áo cầu thủ"><button id="fSendEvent">Hiện thông báo</button><div id="fPens"></div><button id="pa">Penalty A +</button><button id="pb">Penalty B +</button><button id="pam">Penalty A −</button><button id="pbm">Penalty B −</button><button id="fFinish">KẾT THÚC TRẬN</button><button id="fReset" class="minus">RESET BÓNG ĐÁ</button><div id="fLog"></div></div>
 <details class="panel settings"><summary>QUẢN LÝ 10 ẢNH QUẢNG CÁO</summary><input id="adName" placeholder="Tên nhà tài trợ"><input id="adFile" type="file" accept="image/*"><input id="adURL" placeholder="Hoặc URL HTTPS"><button id="adAdd">THÊM ẢNH</button><div id="adList"></div><select id="adSeconds"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select><button id="adAuto">TRÌNH CHIẾU TỰ ĐỘNG</button><button id="adPrev">Ảnh trước</button><button id="adNext">Ảnh sau</button><button id="adStop">DỪNG / THI ĐẤU</button><button id="adBanner">BANNER GÓC</button></details>
 <details class="panel settings"><summary>QUẢN LÝ ĐỘI HÌNH</summary><select id="luSide"><option>A</option><option>B</option></select><select id="luSize"><option>4</option><option>5</option><option>6</option><option>7</option><option>11</option></select><input id="luCoach" placeholder="HLV"><label>Mỗi dòng: số áo | tên | vị trí (GK, DF, MF, FW hoặc vị trí bóng chuyền)</label><textarea id="luPlayers" rows="8" style="width:100%"></textarea><label>Dự bị (mỗi dòng một người)</label><textarea id="luSubs" rows="3" style="width:100%"></textarea><input id="luFile" type="file" accept="image/*"><button id="luSave">LƯU ĐỘI HÌNH TỰ TẠO</button><button id="luImage">LƯU ẢNH ĐỘI HÌNH</button><button id="luLoad">TẢI LẠI ĐỘI HÌNH ĐÃ LƯU</button></details><div class="panel scene-panel">
@@ -452,7 +452,7 @@ summary {
 </div>
 
 <div class="version">
-  DUNGSPORT CONTROL V7.1
+  DUNGSPORT CONTROL V7.2
 </div>
 
 </div>
@@ -940,6 +940,11 @@ el('luSave').onclick=()=>write({['lineups/'+luKey()]:{size:+el('luSize').value,c
 el('luImage').onclick=async()=>{try{const key=luKey(),image=await imageFile('luFile');await write({['lineups/'+key]:{mode:'image',image}});}catch(e){alert(e.message);}};
 let adCache='';function render7(d){const f=football(d),is=d.sport==='football';el('sportStatus').textContent=is?'⚽ BÓNG ĐÁ':'🏐 BÓNG CHUYỀN';el('football').hidden=!is;for(const e of [document.querySelector('.match-info'),document.querySelector('.teams'),el('confirmSet'),el('resetScore'),el('resetAll'),el('history'),el('saveRules').closest('details')])if(e)e.hidden=is||(e.id==='confirmSet'&&!state(d).winner);el('fScore').textContent=(d.teamA||'A')+' '+(+f.a||0)+' – '+(+f.b||0)+' '+(d.teamB||'B');el('fPeriod').textContent=f.finished?'FULL TIME':(['','Hiệp 1','Hiệp 2','Hiệp phụ 1','Hiệp phụ 2','Luân lưu'][f.period||1])+' | '+(f.minutes||25)+' phút | +'+(f.added||0);el('fPens').textContent='Penalty '+(+f.pa||0)+' – '+(+f.pb||0);el('fLog').textContent=Object.values(f.log||{}).slice(-8).map(e=>fmt(e.time)+' '+e.title+' '+e.side+' '+e.player).join(' | ');const a=ads(d),key=JSON.stringify([a,d.adSelected]);if(key!==adCache){adCache=key;el('adList').replaceChildren();for(const x of a){const row=document.createElement('div'),im=document.createElement('img'),b=document.createElement('button'),del=document.createElement('button');im.src=x.source;im.width=80;b.textContent=(x.id===d.adSelected?'✓ ':'')+x.name;b.onclick=()=>adPick(x.id);del.textContent='Xóa';del.onclick=()=>{if(confirm('Xóa ảnh?'))write({['adsLibrary/'+x.id]:null});};row.append(im,b,del);el('adList').append(row);}}}
 setInterval(()=>{if(latest){const f=football(latest),n=elapsed(f),limit=(+f.minutes||25)*60;el('fClock').textContent=fmt(n+clockBase(f));el('fWarning').textContent=f.finished?'ĐÃ KẾT THÚC':+f.period>=3?'':n>=limit+(+f.added||0)*60?'ĐÃ HẾT THỜI GIAN DỰ KIẾN — CHỜ TRỌNG TÀI':n>=limit?'ĐANG BÙ GIỜ':'';}},250);
+
+const validSize=(v,fallback)=>[60,70,75,85,100].includes(Number(v))?Number(v):fallback;
+let savedSizes=null;
+onValue(board,snap=>{const d=snap.val()||{},a=validSize(d.displaySizes?.football,75),b=validSize(d.displaySizes?.volleyball,100),key=a+':'+b;if(key!==savedSizes){savedSizes=key;el('sizeFootball').value=a;el('sizeVolleyball').value=b;}});
+el('saveSizes').onclick=async()=>{const b=el('saveSizes');b.disabled=true;try{const ok=await write({'displaySizes/football':validSize(el('sizeFootball').value,75),'displaySizes/volleyball':validSize(el('sizeVolleyball').value,100)});el('sizeStatus').textContent=ok?'Đã lưu kích thước':'Chưa lưu được — kiểm tra kết nối';}finally{b.disabled=false;}};
 </script>
 
 </body>
