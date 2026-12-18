@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DŨNG SPORT CONTROL V8.0</title>
+<title>DŨNG SPORT CONTROL V8.1</title>
 <link rel="apple-touch-icon" href="./IMG_7891.jpeg">
 
 <style>
@@ -251,7 +251,7 @@ summary {
 
 <div class="container">
 
-<h2>DŨNG SPORT LIVE V8.0</h2>
+<h2>DŨNG SPORT LIVE V8.1</h2>
 
 <p>ĐIỀU KHIỂN BẢNG TỶ SỐ</p>
 
@@ -500,7 +500,7 @@ summary {
 </div>
 
 <div class="version">
-  DUNGSPORT CONTROL V8.0
+  DUNGSPORT CONTROL V8.1
 </div>
 
 </div>
@@ -748,7 +748,7 @@ onValue(board, snap => {
     el(k).textContent = d[k] ?? 0;
   });
 
-  latest=d; updateMatchStatus(d); const s=state(d); el("confirmSet").textContent=s.winner?`XÁC NHẬN SET ${s.current}: ${d['team'+s.winner]||'ĐỘI '+s.winner} (${s.a}–${s.b})`:''; el("history").textContent=history(d).map(h=>`SET ${h.number}: ${h.a}–${h.b}`).join(' | ')||'Chưa có lịch sử set'; refresh(); render7(d);
+  latest=d; updateMatchStatus(d); const s=state(d); el("confirmSet").textContent=s.winner?`${(s.winner==='A'?s.sa:s.sb)===s.needed-1?'KẾT THÚC TRẬN':'XÁC NHẬN SET '+s.current}: ${d['team'+s.winner]||'ĐỘI '+s.winner} (${s.a}–${s.b})`:''; el("history").textContent=history(d).map(h=>`SET ${h.number}: ${h.a}–${h.b}`).join(' | ')||'Chưa có lịch sử set'; refresh(); render7(d);
 
 }, e => {
 
@@ -838,7 +838,7 @@ el("saveRules").onclick = async () => {
 
 async function transact(fn){if(!authorized||!connected||busy||!latest)return;busy=true;refresh();try{const result=await runTransaction(board,d=>d?fn(d):undefined,{applyLocally:false});if(!result.committed)alert('Dữ liệu đã thay đổi hoặc thao tác không hợp lệ. Kiểm tra lại.');return result.committed;}catch(e){alert('Lỗi Firebase: '+e.message);return false;}finally{busy=false;refresh();}}
 document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{const key=b.dataset.key,step=+b.dataset.step,old=state(latest),epoch=latest.matchEpoch||'';transact(d=>{const s=state(d);if(d.sport==='football'||(d.matchEpoch||'')!==epoch||s.current!==old.current||s.finished||(s.winner&&step>0))return;return {...d,[key]:Math.max(0,(+d[key]||0)+step)};});});
-el('confirmSet').onclick=()=>{const old=state(latest),epoch=latest.matchEpoch||'';if(!old.winner||!confirm('Xác nhận kết thúc set '+old.current+'?'))return;transact(d=>{const s=state(d);if(d.sport==='football'||(d.matchEpoch||'')!==epoch||s.current!==old.current||s.a!==old.a||s.b!==old.b||s.sa!==old.sa||s.sb!==old.sb||s.winner!==old.winner||!s.winner||d.setHistory?.['s'+s.current])return;const key='set'+s.winner;const next={...d,[key]:(+d[key]||0)+1,setHistory:{...d.setHistory,['s'+s.current]:{number:s.current,a:s.a,b:s.b,winner:s.winner}}};if(!state(next).finished){next.scoreA=0;next.scoreB=0;}return next;});};
+el('confirmSet').onclick=()=>{const old=state(latest),epoch=latest.matchEpoch||'';if(!old.winner||!confirm((old.winner==='A'?old.sa:old.sb)===old.needed-1?'Xác nhận kết thúc trận và hiển thị VICTORY?':'Xác nhận kết thúc set '+old.current+'?'))return;transact(d=>{const s=state(d);if(d.sport==='football'||(d.matchEpoch||'')!==epoch||s.current!==old.current||s.a!==old.a||s.b!==old.b||s.sa!==old.sa||s.sb!==old.sb||s.winner!==old.winner||!s.winner||d.setHistory?.['s'+s.current])return;const key='set'+s.winner;const next={...d,[key]:(+d[key]||0)+1,setHistory:{...d.setHistory,['s'+s.current]:{number:s.current,a:s.a,b:s.b,winner:s.winner}}};if(!state(next).finished){next.scoreA=0;next.scoreB=0;}else{next.scene='result';next.adBanner=false;next.adAuto=false;}return next;});};
 el('resetScore').onclick=()=>{if(confirm('Xóa điểm set hiện tại?'))transact(d=>state(d).finished?undefined:{...d,scoreA:0,scoreB:0});};
 el('resetAll').onclick=()=>{if(confirm('Xóa toàn bộ điểm, set và lịch sử trận hiện tại?')){const epoch=Date.now()+'-'+Math.random();transact(d=>({...d,scoreA:0,scoreB:0,setA:0,setB:0,setHistory:null,matchEpoch:epoch}));}};
 el("logout").onclick = () => signOut(auth);
@@ -976,7 +976,7 @@ el('fStart').onclick=()=>ftx(f=>f.finished?undefined:{...f,started:f.started||no
 el('fSetTime').onclick=()=>ftx(f=>f.finished?undefined:{...f,elapsed:Math.max(0,Math.min(7200,Math.floor(+el('fTime').value||0)*60+Math.max(0,Math.min(59,Math.floor(+el('fTimeSec').value||0)))-clockBase(f))),started:f.started?now():0});
 el('fSaveAdded').onclick=()=>ftx(f=>f.finished?undefined:{...f,added:Math.max(0,Math.min(30,+el('fAdded').value||0))});
 el('fSendEvent').onclick=()=>ftx(f=>{if(f.finished)return;const ev={id:Date.now(),title:el('fEvent').value,side:el('fSide').value,player:el('fPlayer').value.slice(0,80),time:elapsed(f)};return {...f,event:ev,log:[...Object.values(f.log||{}),ev].slice(-100)};});
-el('fBreak').onclick=()=>{if(confirm('Tạm dừng đồng hồ và chuyển cảnh nghỉ?'))transact(d=>d.sport==='football'&&!football(d).finished?{...d,scene:'break',adBanner:false,football:{...football(d),elapsed:elapsed(football(d)),started:0}}:undefined);};el('fLive').onclick=()=>write({scene:'live',adBanner:false});el('fFinish').onclick=()=>{if(confirm('Xác nhận kết thúc trận và hiển thị kết quả?'))transact(d=>d.sport==='football'&&!football(d).finished?{...d,scene:'result',adBanner:false,football:{...football(d),finished:true,elapsed:elapsed(football(d)),started:0}}:undefined);};el('fReset').onclick=()=>{if(confirm('Xóa tỷ số và lịch sử bóng đá?'))ftx(f=>({epoch:String(Date.now()),minutes:f.minutes||25,continuous:!!f.continuous,period:1,a:0,b:0}));};
+el('fBreak').onclick=()=>{if(confirm('Tạm dừng đồng hồ và chuyển cảnh nghỉ?'))transact(d=>d.sport==='football'&&!football(d).finished?{...d,scene:'break',adBanner:false,football:{...football(d),elapsed:elapsed(football(d)),started:0}}:undefined);};el('fLive').onclick=()=>write({scene:'live',adBanner:false});el('fFinish').onclick=()=>{if(confirm('Xác nhận kết thúc trận và hiển thị kết quả?'))transact(d=>d.sport==='football'&&!football(d).finished?{...d,scene:'result',adBanner:false,adAuto:false,football:{...football(d),finished:true,elapsed:elapsed(football(d)),started:0}}:undefined);};el('fReset').onclick=()=>{if(confirm('Xóa tỷ số và lịch sử bóng đá?'))ftx(f=>({epoch:String(Date.now()),minutes:f.minutes||25,continuous:!!f.continuous,period:1,a:0,b:0}));};
 async function imageFile(id){const f=el(id).files[0];if(!f)throw Error('Chọn ảnh trước');if(f.size>15*1024*1024)throw Error('Ảnh tối đa 15 MB');const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();for(const width of [1280,960,640]){const k=Math.min(1,width/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const ctx=c.getContext('2d');ctx.fillStyle='#101820';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);const s=c.toDataURL('image/jpeg',.75);if(s.length<=220000)return s;}throw Error('Ảnh quá lớn');}finally{URL.revokeObjectURL(u);}}
 const ads=adItems;
 const adPick=(id,auto=false,banner=false)=>write({adSelected:id,adAuto:auto,adStart:now(),adSeconds:+el('adSeconds').value,adBanner:banner,scene:banner?'live':'ads'});
