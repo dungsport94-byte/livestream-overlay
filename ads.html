@@ -1,4 +1,14 @@
-<!DOCTYPE html><html lang="vi"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DUNG SPORT ads V7.1</title><style>*{box-sizing:border-box}body{margin:0;background:transparent;color:white;font-family:Arial}[hidden]{display:none!important}#box{position:absolute;inset:0;background:#101820;display:grid;place-items:center}#image{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}#name{position:absolute;bottom:3%;background:#101820bb;padding:12px;font-size:28px}#box.banner{inset:auto 30px 80px auto;width:360px;height:200px;border:2px solid #ffd700}</style><body><div id="box" hidden><img id="image"><div id="name"></div></div><script type="module">import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";import {getDatabase,ref,onValue} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";const firebaseConfig = {
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DUNG SPORT ADS V8.0</title><style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden;font-family:Arial,sans-serif;color:white}[hidden]{display:none!important}
+#box{position:absolute;inset:0;background:#101820;overflow:hidden}
+#box.banner{inset:auto 30px 80px auto;width:360px;height:200px;border:2px solid #ffd700;border-radius:8px}
+#box img,#box video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#name{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);max-width:94%;text-align:center;background:#101820bb;padding:8px 16px;border-radius:5px;font-size:28px;font-weight:bold;overflow-wrap:anywhere}
+.banner #name{font-size:13px;padding:5px 8px;bottom:4px}
+</style></head><body><div id="box" hidden><img id="image" hidden alt=""><video id="video" hidden muted autoplay playsinline webkit-playsinline preload="metadata"></video><div id="name" hidden></div></div><script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getDatabase,ref,onValue} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+const firebaseConfig = {
   apiKey: "AIzaSyBUekYYGFRM_Q_AiU8BoxwCeAXX0m7ll-4",
   authDomain: "dungsport-scoreboard.firebaseapp.com",
   databaseURL: "https://dungsport-scoreboard-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -6,4 +16,36 @@
   storageBucket: "dungsport-scoreboard.firebasestorage.app",
   messagingSenderId: "812909558488",
   appId: "1:812909558488:web:2a9bd69021669c506835ad"
-};const db=getDatabase(initializeApp(firebaseConfig)),el=id=>document.getElementById(id);let offset=0;onValue(ref(db,'.info/serverTimeOffset'),s=>offset=+s.val()||0);const now=()=>Date.now()+offset;let d={},last='';function render(){const a=Object.values(d.adsLibrary||{}).sort((a,b)=>a.order-b.order),active=d.scene==='ads'||(d.scene==='live'&&d.adBanner);let i=a.findIndex(x=>x.id===d.adSelected);if(i<0)i=0;if(d.adAuto&&a.length)i=(i+Math.max(0,Math.floor((now()-(d.adStart||now()))/((d.adSeconds||10)*1000))))%a.length;const x=a[i];el('box').hidden=!active||!x;el('box').className=d.scene==='live'?'banner':'';if(x&&last!==x.source){last=x.source;el('image').src=x.source;el('name').textContent=x.name;}}onValue(ref(db,'scoreboard'),s=>{d=s.val()||{};render();});setInterval(render,300);</script></body></html>
+};const db=getDatabase(initializeApp(firebaseConfig)),el=id=>document.getElementById(id);
+import {adFrame,sceneOf} from "./live-v8.js?v=800";
+let d={},offset=0,last=null,generation=0,activeFrame=null,activeSignature='';
+onValue(ref(db,'.info/serverTimeOffset'),s=>offset=+s.val()||0);
+const now=()=>Date.now()+offset;
+const im=el('image'),video=el('video'),box=el('box');
+function stopMedia(){generation++;im.onload=im.onerror=null;video.onloadedmetadata=video.onloadeddata=video.onerror=null;video.pause();video.removeAttribute('src');video.load();im.removeAttribute('src');im.hidden=video.hidden=true;box.hidden=true;last=null;}
+function render(){
+ const scene=sceneOf(d),active=scene==='ads'||(scene==='live'&&d.adBanner===true),frame=active?adFrame(d,now()):null;
+ if(!frame){if(last!==null)stopMedia();return;}
+ const item=frame.item,signature=JSON.stringify([item.id,item.source,item.kind,d.adStart||0,!!d.adAuto,frame.cycle,scene]);
+ activeFrame=frame;activeSignature=signature;box.className=scene==='live'?'banner':'';
+ el('name').textContent=item.name||'';el('name').hidden=!item.name;
+ if(last===signature)return;
+ stopMedia();last=signature;const token=generation;
+ const valid=()=>token===generation&&last===activeSignature;
+ if(item.kind==='image'){
+  im.onload=()=>{if(valid()){im.hidden=false;box.hidden=false;}};
+  im.onerror=()=>{if(valid())box.hidden=true;};
+  im.src=item.source;
+ }else{
+  video.muted=true;video.defaultMuted=true;video.loop=!d.adAuto;
+  video.onloadedmetadata=()=>{if(!valid())return;const elapsed=activeFrame?.elapsed||0;
+   if(Number.isFinite(video.duration)&&video.duration>0){try{video.currentTime=d.adAuto?Math.min(elapsed,Math.max(0,video.duration-.1)):elapsed%video.duration;}catch{}}
+  };
+  video.onloadeddata=()=>{if(!valid())return;video.hidden=false;box.hidden=false;const promise=video.play();if(promise)promise.catch(()=>{if(valid())box.hidden=true;});};
+  video.onerror=()=>{if(valid())box.hidden=true;};
+  video.src=item.source;video.load();const start=video.play();if(start)start.catch(()=>{if(valid())box.hidden=true;});
+ }
+}
+onValue(ref(db,'scoreboard'),s=>{d=s.val()||{};render();},e=>console.error('Firebase ads:',e));
+setInterval(render,250);
+</script></body></html>

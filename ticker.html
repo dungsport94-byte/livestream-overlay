@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DUNG SPORT TICKER V8.0</title><style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;color:white;font-family:Arial,sans-serif}[hidden]{display:none!important}
+#legacy{position:absolute;inset:0;border:0;width:100%;height:100%;background:transparent}
+#bar{position:absolute;inset:0;background:rgba(12,27,44,.92);border-top:3px solid #ffd700;overflow:hidden;display:flex;align-items:center}
+#track{display:flex;align-items:center;white-space:nowrap;will-change:transform}
+.segment{flex:0 0 auto;min-width:100vw;padding:0 100px 0 24px;font-size:32px;font-weight:700;letter-spacing:.3px;line-height:1.15}
+.segment:after{content:"  •  ";color:#ffd700;padding-left:45px}
+@keyframes scrollTicker{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--distance),0,0)}}
+</style></head><body><iframe id="legacy" src="./index.html" scrolling="no"></iframe><div id="bar" hidden><div id="track"><div class="segment" id="one"></div><div class="segment" id="two"></div></div></div><script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getDatabase,ref,onValue} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyBUekYYGFRM_Q_AiU8BoxwCeAXX0m7ll-4",
+  authDomain: "dungsport-scoreboard.firebaseapp.com",
+  databaseURL: "https://dungsport-scoreboard-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "dungsport-scoreboard",
+  storageBucket: "dungsport-scoreboard.firebasestorage.app",
+  messagingSenderId: "812909558488",
+  appId: "1:812909558488:web:2a9bd69021669c506835ad"
+};const db=getDatabase(initializeApp(firebaseConfig)),el=id=>document.getElementById(id);
+import {tickerFrame,clamp} from "./live-v8.js?v=800";
+let d={},offset=0,last='';
+onValue(ref(db,'.info/serverTimeOffset'),s=>offset=+s.val()||0);
+function render(force=false){const item=tickerFrame(d,Date.now()+offset),legacy=d.ticker?.legacy===true||!item,speed=clamp(d.ticker?.speed,45,200,70),key=JSON.stringify([legacy,item?.text,speed]);
+ if(!force&&key===last)return;last=key;el('legacy').hidden=!legacy;el('bar').hidden=legacy;const track=el('track');track.style.animation='none';if(legacy)return;
+ el('one').textContent=el('two').textContent=item.text;const width=el('one').getBoundingClientRect().width;track.style.setProperty('--distance',-width+'px');void track.offsetWidth;track.style.animation='scrollTicker '+Math.max(1,width/speed)+'s linear infinite';
+}
+onValue(ref(db,'scoreboard/ticker'),s=>{d={ticker:s.val()||{}};render();},e=>console.error('Firebase ticker:',e));
+setInterval(()=>render(),500);addEventListener('resize',()=>render(true));
+</script></body></html>

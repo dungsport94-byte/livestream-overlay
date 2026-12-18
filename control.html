@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <link rel="apple-touch-icon" href="./IMG_7891.jpeg">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DŨNG SPORT CONTROL V7.2</title>
+<title>DŨNG SPORT CONTROL V8.0</title>
+<link rel="apple-touch-icon" href="./IMG_7891.jpeg">
 
 <style>
 * {
@@ -227,14 +227,31 @@ summary {
 .scene-panel details {
   margin-top: 12px;
 }
-#football button{min-height:46px;margin:3px 0}#football .buttons{gap:8px}#fClock{font-size:42px;font-weight:bold;font-variant-numeric:tabular-nums;color:#ffd700}#fWarning{color:#ffd700;font-weight:bold;padding:8px} .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fgrid input{min-width:0;width:100%}#fBreak{background:#d97706;color:white}#fFinish{background:#7c3aed;color:white} </style>
+#football button{min-height:46px;margin:3px 0}#football .buttons{gap:8px}#fClock{font-size:42px;font-weight:bold;font-variant-numeric:tabular-nums;color:#ffd700}#fWarning{color:#ffd700;font-weight:bold;padding:8px} .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fgrid input{min-width:0;width:100%}#fBreak{background:#d97706;color:white}#fFinish{background:#7c3aed;color:white} 
+.layer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.layer-grid button{font-size:13px;min-height:52px;padding:8px;white-space:normal;background:#394a5b;color:white}
+.layer-grid button.on{background:#168346}
+#tickerSlots{display:grid;gap:8px}
+.ticker-slot{background:#101820;border:1px solid #ffffff22;padding:9px;border-radius:8px}
+.ticker-slot textarea{display:block;width:100%;min-height:66px;font:16px Arial;padding:9px;resize:vertical;border-radius:6px}
+.ticker-slot button{font-size:14px;width:100%;min-height:42px}
+.ticker-slot.active{border-color:#ffd700}
+.ad-row{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:center;background:#101820;border-radius:8px;padding:8px;margin:8px 0}
+.ad-row img{width:74px;height:48px;object-fit:contain;background:#26384a}
+.ad-row .ad-type{font-size:12px;color:#a7c3df;text-align:center}
+.ad-row .ad-actions{display:flex;gap:4px;flex-wrap:wrap}
+.ad-row .ad-actions button{font-size:13px;padding:9px;min-height:38px;margin:2px 0}
+.ad-title{font-size:15px;font-weight:bold;overflow-wrap:anywhere}
+.v8hint{font-size:13px;line-height:1.45;color:#b8c8d8}
+#tickerState,#adRuntime{font-size:14px;color:#ffd700;overflow-wrap:anywhere}
+</style>
 </head>
 
 <body>
 
 <div class="container">
 
-<h2>DŨNG SPORT LIVE V7.2</h2>
+<h2>DŨNG SPORT LIVE V8.0</h2>
 
 <p>ĐIỀU KHIỂN BẢNG TỶ SỐ</p>
 
@@ -255,8 +272,38 @@ summary {
 <div id="control" hidden>
 <div class="panel"><button id="volMode">🏐 BÓNG CHUYỀN</button> <button id="footMode">⚽ BÓNG ĐÁ</button><div id="sportStatus"></div></div><details class="panel"><summary>⚙ CÀI ĐẶT HIỂN THỊ BẢNG TỶ SỐ</summary><p>Bóng đá</p><select id="sizeFootball"><option value="60">60%</option><option value="70">70%</option><option value="75">75%</option><option value="85">85%</option><option value="100">100%</option></select><p>Bóng chuyền</p><select id="sizeVolleyball"><option value="60">60%</option><option value="70">70%</option><option value="75">75%</option><option value="85">85%</option><option value="100">100%</option></select><p id="sizeStatus" role="status"></p><button id="saveSizes" class="full">LƯU KÍCH THƯỚC</button></details>
   <div class="panel" id="football" hidden><h3>⚽ ĐIỀU KHIỂN BÓNG ĐÁ</h3><h2 id="fScore"></h2><div id="fClock"></div><div id="fPeriod"></div><div id="fWarning" role="status"></div><div class="buttons"><button id="faMinus" class="minus">A −</button><button id="faPlus" class="plus">A +</button><button id="fbMinus" class="minus">B −</button><button id="fbPlus" class="plus">B +</button></div><label>Phút mỗi hiệp</label><input id="fMinutes" type="number" min="1" max="45" value="25"><button id="fSaveMinutes">Lưu thời lượng</button><select id="fHalf"><option value="1">Hiệp 1</option><option value="2">Hiệp 2</option><option value="3">Hiệp phụ 1</option><option value="4">Hiệp phụ 2</option><option value="5">Luân lưu</option></select><label>Đồng hồ hiệp 2</label><select id="fClockMode"><option value="0">Bắt đầu từ 00:00</option><option value="1">Tiếp nối thời lượng hiệp 1</option></select><button id="fSetHalf">Chọn hiệp (reset đồng hồ)</button><button id="fStart">Bắt đầu / tiếp tục</button><button id="fPause">Tạm dừng</button><button id="fBreak" class="full">NGHỈ GIỮA HIỆP</button><button id="fLive" class="plus full">TRỞ LẠI THI ĐẤU</button><div class="fgrid"><label>Phút<input id="fTime" type="number" min="0" max="120" inputmode="numeric" placeholder="24"></label><label>Giây<input id="fTimeSec" type="number" min="0" max="59" inputmode="numeric" placeholder="00"></label></div><button id="fSetTime">Đặt thời gian</button><input id="fAdded" type="number" min="0" max="30" placeholder="Bù giờ (phút)"><button id="fSaveAdded">Lưu bù giờ</button><select id="fSide"><option>A</option><option>B</option></select><select id="fEvent"><option>THẺ VÀNG</option><option>THẺ ĐỎ</option><option>THAY NGƯỜI</option><option>GOAL</option></select><input id="fPlayer" placeholder="Tên / số áo cầu thủ"><button id="fSendEvent">Hiện thông báo</button><div id="fPens"></div><button id="pa">Penalty A +</button><button id="pb">Penalty B +</button><button id="pam">Penalty A −</button><button id="pbm">Penalty B −</button><button id="fFinish">KẾT THÚC TRẬN</button><button id="fReset" class="minus">RESET BÓNG ĐÁ</button><div id="fLog"></div></div>
-<details class="panel settings"><summary>QUẢN LÝ 10 ẢNH QUẢNG CÁO</summary><input id="adName" placeholder="Tên nhà tài trợ"><input id="adFile" type="file" accept="image/*"><input id="adURL" placeholder="Hoặc URL HTTPS"><button id="adAdd">THÊM ẢNH</button><div id="adList"></div><select id="adSeconds"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select><button id="adAuto">TRÌNH CHIẾU TỰ ĐỘNG</button><button id="adPrev">Ảnh trước</button><button id="adNext">Ảnh sau</button><button id="adStop">DỪNG / THI ĐẤU</button><button id="adBanner">BANNER GÓC</button></details>
-<details class="panel settings"><summary>QUẢN LÝ ĐỘI HÌNH</summary><select id="luSide"><option>A</option><option>B</option></select><select id="luSize"><option>4</option><option>5</option><option>6</option><option>7</option><option>11</option></select><input id="luCoach" placeholder="HLV"><label>Mỗi dòng: số áo | tên | vị trí (GK, DF, MF, FW hoặc vị trí bóng chuyền)</label><textarea id="luPlayers" rows="8" style="width:100%"></textarea><label>Dự bị (mỗi dòng một người)</label><textarea id="luSubs" rows="3" style="width:100%"></textarea><input id="luFile" type="file" accept="image/*"><button id="luSave">LƯU ĐỘI HÌNH TỰ TẠO</button><button id="luImage">LƯU ẢNH ĐỘI HÌNH</button><button id="luLoad">TẢI LẠI ĐỘI HÌNH ĐÃ LƯU</button></details><div class="panel scene-panel">
+<details class="panel settings">
+<summary>QUẢN LÝ 20 ẢNH / VIDEO QUẢNG CÁO</summary>
+<div id="adRuntime" role="status"></div>
+<label for="adKind">Loại quảng cáo</label><select id="adKind"><option value="image">Ảnh</option><option value="video">Video MP4 (đường dẫn)</option></select>
+<input id="adName" placeholder="Tên nhà tài trợ / quảng cáo" maxlength="80">
+<div id="adFileBox"><label>Chọn ảnh từ máy hoặc nhập URL</label><input id="adFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+<input id="adURL" type="url" placeholder="URL HTTPS trực tiếp">
+<div id="adVideoOptions" hidden><label>Thời lượng video (giây, đúng độ dài clip)</label><input id="adVideoSeconds" type="number" inputmode="numeric" min="1" max="600" value="60"><p class="v8hint">Tải MP4 lên GitHub Pages hoặc nơi lưu trữ khác trước. Không tải video vào Firebase; video phát tắt tiếng để tương thích livestream.</p></div>
+<button id="adAdd" class="full">THÊM QUẢNG CÁO</button>
+<div id="adEditStatus" class="v8hint" role="status"></div><button id="adCancelEdit" hidden class="full">HỦY CHỈNH SỬA</button>
+<div id="adList"></div>
+<label>Thời gian mỗi ảnh (giây)</label><select id="adSeconds"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select>
+<button id="adSaveSeconds" class="full">LƯU THỜI GIAN ẢNH</button>
+<button id="adAuto" class="full plus">PHÁT DANH SÁCH TỰ ĐỘNG</button>
+<div class="buttons"><button id="adPrev">‹ Trước</button><button id="adNext">Sau ›</button></div>
+<button id="adBanner" class="full">BANNER GÓC (MỤC ĐANG CHỌN)</button>
+<button id="adStop" class="full minus">DỪNG / THI ĐẤU</button>
+<p class="v8hint">Nhấn tên để phát riêng; ↑ ↓ để sắp xếp. Danh sách tự động lặp và dùng thời lượng từng video. Nếu video lỗi, quảng cáo mặc định vẫn hiện cho đến mục tiếp theo.</p>
+</details>
+<details class="panel settings"><summary>QUẢN LÝ ĐỘI HÌNH</summary><select id="luSide"><option>A</option><option>B</option></select><select id="luSize"><option>4</option><option>5</option><option>6</option><option>7</option><option>11</option></select><input id="luCoach" placeholder="HLV"><label>Mỗi dòng: số áo | tên | vị trí (GK, DF, MF, FW hoặc vị trí bóng chuyền)</label><textarea id="luPlayers" rows="8" style="width:100%"></textarea><label>Dự bị (mỗi dòng một người)</label><textarea id="luSubs" rows="3" style="width:100%"></textarea><input id="luFile" type="file" accept="image/*"><button id="luSave">LƯU ĐỘI HÌNH TỰ TẠO</button><button id="luImage">LƯU ẢNH ĐỘI HÌNH</button><button id="luLoad">TẢI LẠI ĐỘI HÌNH ĐÃ LƯU</button></details><div class="panel"><h3>HIỂN THỊ KHI THI ĐẤU</h3><div class="layer-grid">
+<button data-layer="scoreboard">Bảng tỷ số</button><button data-layer="logo">Logo Dũng Sport</button><button data-layer="ticker">Chạy chữ</button>
+</div><p class="v8hint">Bật/tắt hiển thị không làm dừng đồng hồ hay mất điểm.</p></div>
+<details class="panel settings"><summary>QUẢN LÝ 10 NỘI DUNG CHẠY CHỮ</summary>
+<div id="tickerState" role="status"></div>
+<label for="tickerSpeed">Tốc độ chạy chữ</label><select id="tickerSpeed"><option value="45">Rất chậm</option><option value="70">Chậm</option><option value="100">Vừa</option><option value="145">Nhanh</option><option value="200">Rất nhanh</option></select>
+<label for="tickerInterval">Thời gian đổi nội dung tự động</label><select id="tickerInterval"><option value="15">15 giây</option><option value="30">30 giây</option><option value="60">60 giây</option><option value="120">120 giây</option></select>
+<button id="tickerSaveSettings" class="full">LƯU TỐC ĐỘ / THỜI GIAN</button>
+<button id="tickerAuto" class="full plus">BẬT TỰ ĐỘNG ĐỔI NỘI DUNG</button>
+<button id="tickerLegacy" class="full">DÙNG BANNER CŨ</button>
+<p class="v8hint">Nhập vào từng ô và bấm LƯU &amp; PHÁT. Xóa nội dung rồi lưu để bỏ ô đó. Banner cũ vẫn giữ nguyên; tốc độ mới áp dụng cho nội dung V8.</p>
+<div id="tickerSlots"></div></details>
+<div class="panel scene-panel">
 
   <h3>ĐIỀU KHIỂN PHÁT SÓNG</h3>
 
@@ -453,12 +500,13 @@ summary {
 </div>
 
 <div class="version">
-  DUNGSPORT CONTROL V7.2
+  DUNGSPORT CONTROL V8.0
 </div>
 
 </div>
 
 <script type="module">
+import {adItems,adFrame,adDuration,tickerItems,tickerFrame,layerOn,safeSource,sceneOf,clamp} from "./live-v8.js?v=800";
 
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -788,7 +836,7 @@ el("saveRules").onclick = async () => {
   }
 };
 
-async function transact(fn){if(!authorized||!connected||busy||!latest)return;busy=true;refresh();try{const result=await runTransaction(board,d=>d?fn(d):undefined,{applyLocally:false});if(!result.committed)alert('Dữ liệu đã thay đổi hoặc thao tác không hợp lệ. Kiểm tra lại.');}catch(e){alert('Lỗi Firebase: '+e.message);}finally{busy=false;refresh();}}
+async function transact(fn){if(!authorized||!connected||busy||!latest)return;busy=true;refresh();try{const result=await runTransaction(board,d=>d?fn(d):undefined,{applyLocally:false});if(!result.committed)alert('Dữ liệu đã thay đổi hoặc thao tác không hợp lệ. Kiểm tra lại.');return result.committed;}catch(e){alert('Lỗi Firebase: '+e.message);return false;}finally{busy=false;refresh();}}
 document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{const key=b.dataset.key,step=+b.dataset.step,old=state(latest),epoch=latest.matchEpoch||'';transact(d=>{const s=state(d);if(d.sport==='football'||(d.matchEpoch||'')!==epoch||s.current!==old.current||s.finished||(s.winner&&step>0))return;return {...d,[key]:Math.max(0,(+d[key]||0)+step)};});});
 el('confirmSet').onclick=()=>{const old=state(latest),epoch=latest.matchEpoch||'';if(!old.winner||!confirm('Xác nhận kết thúc set '+old.current+'?'))return;transact(d=>{const s=state(d);if(d.sport==='football'||(d.matchEpoch||'')!==epoch||s.current!==old.current||s.a!==old.a||s.b!==old.b||s.sa!==old.sa||s.sb!==old.sb||s.winner!==old.winner||!s.winner||d.setHistory?.['s'+s.current])return;const key='set'+s.winner;const next={...d,[key]:(+d[key]||0)+1,setHistory:{...d.setHistory,['s'+s.current]:{number:s.current,a:s.a,b:s.b,winner:s.winner}}};if(!state(next).finished){next.scoreA=0;next.scoreB=0;}return next;});};
 el('resetScore').onclick=()=>{if(confirm('Xóa điểm set hiện tại?'))transact(d=>state(d).finished?undefined:{...d,scoreA:0,scoreB:0});};
@@ -815,7 +863,7 @@ document.querySelectorAll("[data-scene]")
     const scene = button.dataset.scene;
 
     await write({
-      scene: scene, adBanner:false
+      scene: scene, adBanner:false, ...(scene==='ads'?{adStart:now()}: {})
     });
   };
 });
@@ -824,7 +872,7 @@ onValue(ref(db, "scoreboard/scene"), snap => {
 
   const value = snap.val();
 
-  const scene = Object.hasOwn(sceneNames, value)
+  const scene = Object.prototype.hasOwnProperty.call(sceneNames, value)
     ? value : "live";
 
   el("sceneStatus").textContent =
@@ -930,18 +978,60 @@ el('fSaveAdded').onclick=()=>ftx(f=>f.finished?undefined:{...f,added:Math.max(0,
 el('fSendEvent').onclick=()=>ftx(f=>{if(f.finished)return;const ev={id:Date.now(),title:el('fEvent').value,side:el('fSide').value,player:el('fPlayer').value.slice(0,80),time:elapsed(f)};return {...f,event:ev,log:[...Object.values(f.log||{}),ev].slice(-100)};});
 el('fBreak').onclick=()=>{if(confirm('Tạm dừng đồng hồ và chuyển cảnh nghỉ?'))transact(d=>d.sport==='football'&&!football(d).finished?{...d,scene:'break',adBanner:false,football:{...football(d),elapsed:elapsed(football(d)),started:0}}:undefined);};el('fLive').onclick=()=>write({scene:'live',adBanner:false});el('fFinish').onclick=()=>{if(confirm('Xác nhận kết thúc trận và hiển thị kết quả?'))transact(d=>d.sport==='football'&&!football(d).finished?{...d,scene:'result',adBanner:false,football:{...football(d),finished:true,elapsed:elapsed(football(d)),started:0}}:undefined);};el('fReset').onclick=()=>{if(confirm('Xóa tỷ số và lịch sử bóng đá?'))ftx(f=>({epoch:String(Date.now()),minutes:f.minutes||25,continuous:!!f.continuous,period:1,a:0,b:0}));};
 async function imageFile(id){const f=el(id).files[0];if(!f)throw Error('Chọn ảnh trước');if(f.size>15*1024*1024)throw Error('Ảnh tối đa 15 MB');const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();for(const width of [1280,960,640]){const k=Math.min(1,width/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const ctx=c.getContext('2d');ctx.fillStyle='#101820';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);const s=c.toDataURL('image/jpeg',.75);if(s.length<=220000)return s;}throw Error('Ảnh quá lớn');}finally{URL.revokeObjectURL(u);}}
-const ads=d=>Object.values(d.adsLibrary||{}).sort((a,b)=>a.order-b.order);
+const ads=adItems;
 const adPick=(id,auto=false,banner=false)=>write({adSelected:id,adAuto:auto,adStart:now(),adSeconds:+el('adSeconds').value,adBanner:banner,scene:banner?'live':'ads'});
-el('adAdd').onclick=async()=>{try{let source=el('adURL').value.trim();if(source){if(new URL(source).protocol!=='https:')throw Error('Chỉ HTTPS');}else source=await imageFile('adFile');const id='a'+Date.now(),name=el('adName').value.trim().slice(0,80)||'Nhà tài trợ';await transact(d=>ads(d).length>=10?undefined:{...d,adsLibrary:{...d.adsLibrary,[id]:{id,name,source,order:Date.now()}}});}catch(e){alert(e.message);}};
-function moveAd(step){const a=ads(latest);if(!a.length)return;const i=a.findIndex(x=>x.id===latest.adSelected);adPick(a[(i+step+a.length)%a.length].id,false,!!latest.adBanner);}
-el('adPrev').onclick=()=>moveAd(-1);el('adNext').onclick=()=>moveAd(1);el('adAuto').onclick=()=>{const a=ads(latest);if(a.length)adPick(a[0].id,true);};el('adStop').onclick=()=>write({scene:'live',adAuto:false,adBanner:false});el('adBanner').onclick=()=>{const a=ads(latest);if(a.length)adPick(latest.adSelected||a[0].id,false,true);};
+let editingAdId='',adSaving=false;
+function setAdKind(){const video=el('adKind').value==='video';el('adVideoOptions').hidden=!video;el('adFileBox').hidden=video;}
+el('adKind').onchange=setAdKind;
+function clearAdForm(){editingAdId='';el('adName').value='';el('adURL').value='';el('adFile').value='';el('adEditStatus').textContent='';el('adAdd').textContent='THÊM QUẢNG CÁO';el('adCancelEdit').hidden=true;}
+el('adCancelEdit').onclick=clearAdForm;
+el('adAdd').onclick=async()=>{if(adSaving||!latest||!authorized||!connected)return;adSaving=true;el('adAdd').disabled=true;try{
+ const kind=el('adKind').value, id=editingAdId||'a'+Date.now()+'_'+Math.random().toString(36).slice(2,7),old=ads(latest).find(x=>x.id===editingAdId),name=el('adName').value.trim().slice(0,80)||'Nhà tài trợ';
+ let source=el('adURL').value.trim();
+ if(kind==='image'&&el('adFile').files.length)source=await imageFile('adFile');else if(!source&&old&&old.kind===kind)source=old.source;
+ source=safeSource(source,kind);if(!source)throw Error(kind==='video'?'Nhập URL HTTPS trực tiếp của video MP4':'Chọn ảnh hoặc nhập URL HTTPS hợp lệ');
+ const seconds=kind==='video'?Math.round(clamp(el('adVideoSeconds').value,1,600,60)):null;
+ if(!old&&ads(latest).length>=20)throw Error('Đã đủ 20 quảng cáo. Hãy xóa một mục trước.');
+ const ok=await transact(d=>{const current=ads(d),existing=current.find(x=>x.id===id);if((editingAdId&&!existing)||(!existing&&current.length>=20))return;return {...d,adsLibrary:{...d.adsLibrary,[id]:{id,name,kind,source,order:existing?.order??Date.now(),...(seconds===null?{}:{seconds})}}};});
+ if(ok)clearAdForm();
+ }catch(e){alert(e.message);}finally{adSaving=false;refresh();}
+};
+function moveAd(step){const a=ads(latest);if(!a.length)return;const i=adFrame(latest,now())?.index??0;adPick(a[(i+step+a.length)%a.length].id,!!latest.adAuto,!!latest.adBanner&&sceneOf(latest)==='live');}
+el('adPrev').onclick=()=>moveAd(-1);el('adNext').onclick=()=>moveAd(1);el('adAuto').onclick=()=>{const a=ads(latest);if(a.length)adPick(a[0].id,true);else alert('Thêm quảng cáo trước');};
+el('adStop').onclick=()=>write({scene:'live',adAuto:false,adBanner:false});
+el('adBanner').onclick=()=>{const a=ads(latest);if(a.length)adPick(adFrame(latest,now())?.item.id||a[0].id,false,true);else alert('Thêm quảng cáo trước');};
+el('adSaveSeconds').onclick=async()=>{if(await write({adSeconds:+el('adSeconds').value,adStart:now()}))adSecondsDirty=false;};
+function editAd(x){editingAdId=x.id;el('adName').value=x.name||'';el('adKind').value=x.kind;el('adURL').value=x.source.startsWith('https:')?x.source:'';el('adFile').value='';el('adVideoSeconds').value=x.seconds||60;setAdKind();el('adEditStatus').textContent='Đang sửa: '+x.name+' (để trống URL/chọn ảnh nếu giữ nguồn cũ)';el('adAdd').textContent='LƯU THAY ĐỔI';el('adCancelEdit').hidden=false;el('adName').scrollIntoView({block:'center',behavior:'smooth'});}
+function reorderAd(id,step){transact(d=>{const a=ads(d),i=a.findIndex(x=>x.id===id),j=i+step;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];const library={...d.adsLibrary};a.forEach((x,n)=>library[x.id]={...library[x.id],order:n});return {...d,adsLibrary:library};});}
+function renderAdList(d){const a=ads(d),key=JSON.stringify([a,d.adSelected]);if(key===adCache)return;adCache=key;el('adList').replaceChildren();for(const x of a){const row=document.createElement('div'),preview=document.createElement('div'),content=document.createElement('div'),title=document.createElement('div'),actions=document.createElement('div');row.className='ad-row';preview.className='ad-type';if(x.kind==='image'){const im=document.createElement('img');im.loading='lazy';im.src=x.source;im.onerror=()=>{im.remove();preview.textContent='ẢNH';};preview.append(im);}else preview.textContent='▶ MP4 • '+adDuration(x,d)+'s';title.className='ad-title';title.textContent=(x.id===d.adSelected?'✓ ':'')+x.name;actions.className='ad-actions';for(const [label,fn]of [['PHÁT',()=>adPick(x.id)],['Sửa',()=>editAd(x)],['↑',()=>reorderAd(x.id,-1)],['↓',()=>reorderAd(x.id,1)],['Xóa',()=>{if(confirm('Xóa quảng cáo này?'))transact(v=>{const library={...v.adsLibrary};delete library[x.id];return {...v,adsLibrary:library,...(v.adSelected===x.id?{adSelected:null,adStart:now()}: {})};});}]]){const b=document.createElement('button');b.textContent=label;b.onclick=fn;actions.append(b);}content.append(title,actions);row.append(preview,content);el('adList').append(row);}}
 function luKey(){return (latest?.sport==='football'?'football':'volleyball')+el('luSide').value;}
 el('luLoad').onclick=()=>{const l=latest?.lineups?.[luKey()]||{};el('luSize').value=l.size|| (latest?.sport==='football'?7:4);el('luCoach').value=l.coach||'';el('luPlayers').value=l.players||'';el('luSubs').value=l.subs||'';};el('luSide').onchange=el('luLoad').onclick;
 el('luSave').onclick=()=>write({['lineups/'+luKey()]:{size:+el('luSize').value,coach:el('luCoach').value.slice(0,80),players:el('luPlayers').value.slice(0,2000),subs:el('luSubs').value.slice(0,1000),mode:'text'}});
 el('luImage').onclick=async()=>{try{const key=luKey(),image=await imageFile('luFile');await write({['lineups/'+key]:{mode:'image',image}});}catch(e){alert(e.message);}};
-let adCache='';function render7(d){const f=football(d),is=d.sport==='football';el('sportStatus').textContent=is?'⚽ BÓNG ĐÁ':'🏐 BÓNG CHUYỀN';el('football').hidden=!is;for(const e of [document.querySelector('.match-info'),document.querySelector('.teams'),el('confirmSet'),el('resetScore'),el('resetAll'),el('history'),el('saveRules').closest('details')])if(e)e.hidden=is||(e.id==='confirmSet'&&!state(d).winner);el('fScore').textContent=(d.teamA||'A')+' '+(+f.a||0)+' – '+(+f.b||0)+' '+(d.teamB||'B');el('fPeriod').textContent=f.finished?'FULL TIME':(['','Hiệp 1','Hiệp 2','Hiệp phụ 1','Hiệp phụ 2','Luân lưu'][f.period||1])+' | '+(f.minutes||25)+' phút | +'+(f.added||0);el('fPens').textContent='Penalty '+(+f.pa||0)+' – '+(+f.pb||0);el('fLog').textContent=Object.values(f.log||{}).slice(-8).map(e=>fmt(e.time)+' '+e.title+' '+e.side+' '+e.player).join(' | ');const a=ads(d),key=JSON.stringify([a,d.adSelected]);if(key!==adCache){adCache=key;el('adList').replaceChildren();for(const x of a){const row=document.createElement('div'),im=document.createElement('img'),b=document.createElement('button'),del=document.createElement('button');im.src=x.source;im.width=80;b.textContent=(x.id===d.adSelected?'✓ ':'')+x.name;b.onclick=()=>adPick(x.id);del.textContent='Xóa';del.onclick=()=>{if(confirm('Xóa ảnh?'))write({['adsLibrary/'+x.id]:null});};row.append(im,b,del);el('adList').append(row);}}}
+let adCache='';function render7(d){const f=football(d),is=d.sport==='football';el('sportStatus').textContent=is?'⚽ BÓNG ĐÁ':'🏐 BÓNG CHUYỀN';el('football').hidden=!is;for(const e of [document.querySelector('.match-info'),document.querySelector('.teams'),el('confirmSet'),el('resetScore'),el('resetAll'),el('history'),el('saveRules').closest('details')])if(e)e.hidden=is||(e.id==='confirmSet'&&!state(d).winner);el('fScore').textContent=(d.teamA||'A')+' '+(+f.a||0)+' – '+(+f.b||0)+' '+(d.teamB||'B');el('fPeriod').textContent=f.finished?'FULL TIME':(['','Hiệp 1','Hiệp 2','Hiệp phụ 1','Hiệp phụ 2','Luân lưu'][f.period||1])+' | '+(f.minutes||25)+' phút | +'+(f.added||0);el('fPens').textContent='Penalty '+(+f.pa||0)+' – '+(+f.pb||0);el('fLog').textContent=Object.values(f.log||{}).slice(-8).map(e=>fmt(e.time)+' '+e.title+' '+e.side+' '+e.player).join(' | ');renderAdList(d);render8(d);refresh();}
 setInterval(()=>{if(latest){const f=football(latest),n=elapsed(f),limit=(+f.minutes||25)*60;el('fClock').textContent=fmt(n+clockBase(f));el('fWarning').textContent=f.finished?'ĐÃ KẾT THÚC':+f.period>=3?'':n>=limit+(+f.added||0)*60?'ĐÃ HẾT THỜI GIAN DỰ KIẾN — CHỜ TRỌNG TÀI':n>=limit?'ĐANG BÙ GIỜ':'';}},250);
 
+// V8: Ticker và lớp hiển thị. Các giá trị cũ vẫn hợp lệ nếu chưa thiết lập V8.
+let tickerSettingsDirty=false,tickerSettingKey='',adSecondsDirty=false;
+const speedOptions=[45,70,100,145,200],intervalOptions=[15,30,60,120];
+el('adSeconds').onchange=()=>adSecondsDirty=true;
+const savedTickerSettings=()=>({ 'ticker/speed':+el('tickerSpeed').value,'ticker/interval':+el('tickerInterval').value });
+for(let i=1;i<=10;i++){const slot=document.createElement('div');slot.className='ticker-slot';slot.dataset.slot=i;const label=document.createElement('label');label.textContent='Nội dung '+i;label.htmlFor='tickerText'+i;const input=document.createElement('textarea');input.id='tickerText'+i;input.maxLength=500;input.placeholder='Nhập nội dung chạy chữ';input.addEventListener('input',()=>input.dataset.dirty='1');const b=document.createElement('button');b.textContent='LƯU & PHÁT';b.onclick=async()=>{const value=input.value.trim();const ok=await write({['ticker/messages/'+i]:value||null,'ticker/active':String(i),'ticker/legacy':false,'ticker/auto':false,'ticker/start':now(),...savedTickerSettings()});if(ok){delete input.dataset.dirty;tickerSettingsDirty=false;}};slot.append(label,input,b);el('tickerSlots').append(slot);}
+for(const id of ['tickerSpeed','tickerInterval'])el(id).onchange=()=>tickerSettingsDirty=true;
+el('tickerSaveSettings').onclick=async()=>{if(await write({...savedTickerSettings(),'ticker/start':now()}))tickerSettingsDirty=false;};
+el('tickerAuto').onclick=async()=>{if(!tickerItems(latest).length)return alert('Lưu ít nhất một nội dung trước');const active=tickerFrame(latest,now())?.id||tickerItems(latest)[0].id;if(await write({...savedTickerSettings(),'ticker/active':active,'ticker/auto':!latest.ticker?.auto,'ticker/legacy':false,'ticker/start':now()}))tickerSettingsDirty=false;};
+el('tickerLegacy').onclick=()=>write({'ticker/legacy':true,'ticker/auto':false});
+for(const b of document.querySelectorAll('[data-layer]'))b.onclick=()=>write({['liveLayers/'+b.dataset.layer]:!layerOn(latest,b.dataset.layer)});
+const layerNames={scoreboard:'Bảng tỷ số',logo:'Logo Dũng Sport',ticker:'Chạy chữ'};
+function render8(d){
+ for(const b of document.querySelectorAll('[data-layer]')){const enabled=layerOn(d,b.dataset.layer);b.classList.toggle('on',enabled);b.setAttribute('aria-pressed',String(enabled));b.textContent=layerNames[b.dataset.layer]+': '+(enabled?'BẬT':'TẮT');}
+ for(let i=1;i<=10;i++){const input=el('tickerText'+i);if(!input.dataset.dirty)input.value=d.ticker?.messages?.[i]||'';}
+ const speed=speedOptions.includes(+d.ticker?.speed)?+d.ticker.speed:70,interval=intervalOptions.includes(+d.ticker?.interval)?+d.ticker.interval:30,key=speed+':'+interval;if(!tickerSettingsDirty&&key!==tickerSettingKey){tickerSettingKey=key;el('tickerSpeed').value=speed;el('tickerInterval').value=interval;}
+ if(!adSecondsDirty)el('adSeconds').value=[5,10,15,20,30].includes(+d.adSeconds)?+d.adSeconds:10;
+ el('tickerAuto').textContent=d.ticker?.auto?'TẮT TỰ ĐỘNG ĐỔI NỘI DUNG':'BẬT TỰ ĐỘNG ĐỔI NỘI DUNG';renderRuntime();
+}
+function renderRuntime(){if(!latest)return;const f=tickerFrame(latest,now()),legacy=latest.ticker?.legacy===true||!f;el('tickerState').textContent=legacy?'Đang dùng banner cũ':('Đang phát nội dung '+f.id+(latest.ticker?.auto?' • Tự động':''));for(const s of el('tickerSlots').children)s.classList.toggle('active',!legacy&&s.dataset.slot===f.id);const a=adFrame(latest,now()),active=sceneOf(latest)==='ads'||(sceneOf(latest)==='live'&&latest.adBanner);el('adRuntime').textContent=ads(latest).length+'/20 quảng cáo'+(active&&a?' • '+(latest.adAuto?'Tự động: ':'Đang chọn: ')+a.item.name:'');}
+setInterval(renderRuntime,1000);
 const validSize=(v,fallback)=>[60,70,75,85,100].includes(Number(v))?Number(v):fallback;
 let savedSizes=null;
 onValue(board,snap=>{const d=snap.val()||{},a=validSize(d.displaySizes?.football,75),b=validSize(d.displaySizes?.volleyball,100),key=a+':'+b;if(key!==savedSizes){savedSizes=key;el('sizeFootball').value=a;el('sizeVolleyball').value=b;}});
