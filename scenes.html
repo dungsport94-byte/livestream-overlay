@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DUNG SPORT scenes.html V8.3</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial;color:white}[hidden]{display:none!important}.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse,#234e78,#101820 75%);gap:1.5vh}.brand{width:8%;max-height:15vh;object-fit:contain}.title{font-size:3vw;font-weight:900;color:#ffd700;width:90%;overflow-wrap:anywhere}.match{display:grid;grid-template-columns:1fr 160px 1fr;align-items:center;width:85%;gap:30px}.team{background:#ffffff12;border:2px solid #ffffff33;border-radius:24px;padding:25px 20px;min-width:0;font-size:3.5vw;font-weight:900;overflow-wrap:anywhere}.icon{width:11vw;height:11vw;max-height:21vh;margin:0 auto 15px;display:grid;place-items:center}.icon img{width:100%;height:100%;object-fit:contain}.icon span{font-size:5vw}.vs{color:#ffd700;font-size:5vw;font-weight:900}.rules{font-size:1.8vw}.status{background:#ffd700;color:#101820;padding:20px 60px;border-radius:10px;font-size:2.2vw;font-weight:900}.adlogo{width:18%;max-height:40%;object-fit:contain}.adimage{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#101820}.winnerhead{display:flex;align-items:center;gap:35px;font-size:6vw}.winnerhead .icon{margin:0;width:8vw;height:8vw}.winnername{font-size:4vw;font-weight:900;max-width:90%;overflow-wrap:anywhere}.final{font-size:6vw;color:#ffd700;font-weight:900}table{border-collapse:collapse;width:85%;font-size:2vw;background:#142d48}td,th{border:1px solid #ffffff44;padding:10px;overflow-wrap:anywhere}th{color:#ffd700}.win{color:#ffd700;font-weight:bold}.confetti{position:absolute;top:-30px;width:15px;height:25px;pointer-events:none;animation:fall 4s forwards}@keyframes fall{to{transform:translateY(120vh) rotate(1080deg);opacity:0}}
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DUNG SPORT scenes.html V8.4</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial;color:white}[hidden]{display:none!important}.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse,#234e78,#101820 75%);gap:1.5vh}.brand{width:8%;max-height:15vh;object-fit:contain}.title{font-size:3vw;font-weight:900;color:#ffd700;width:90%;overflow-wrap:anywhere}.match{display:grid;grid-template-columns:1fr 160px 1fr;align-items:center;width:85%;gap:30px}.team{background:#ffffff12;border:2px solid #ffffff33;border-radius:24px;padding:25px 20px;min-width:0;font-size:3.5vw;font-weight:900;overflow-wrap:anywhere}.icon{width:11vw;height:11vw;max-height:21vh;margin:0 auto 15px;display:grid;place-items:center}.icon img{width:100%;height:100%;object-fit:contain}.icon span{font-size:5vw}.vs{color:#ffd700;font-size:5vw;font-weight:900}.rules{font-size:1.8vw}.status{background:#ffd700;color:#101820;padding:20px 60px;border-radius:10px;font-size:2.2vw;font-weight:900}.adlogo{width:18%;max-height:40%;object-fit:contain}.adimage{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#101820}.winnerhead{display:flex;align-items:center;gap:35px;font-size:6vw}.winnerhead .icon{margin:0;width:8vw;height:8vw}.winnername{font-size:4vw;font-weight:900;max-width:90%;overflow-wrap:anywhere}.final{font-size:6vw;color:#ffd700;font-weight:900}table{border-collapse:collapse;width:85%;font-size:2vw;background:#142d48}td,th{border:1px solid #ffffff44;padding:10px;overflow-wrap:anywhere}th{color:#ffd700}.win{color:#ffd700;font-weight:bold}.confetti{position:absolute;top:-30px;width:15px;height:25px;pointer-events:none;animation:fall 4s forwards}@keyframes fall{to{transform:translateY(120vh) rotate(1080deg);opacity:0}}
 /* V8: translucent camera-safe cards. No backdrop-filter: PRISM camera is outside web layer. */
 #pre,#result{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:70%;height:66%;padding:2.1vh 2.2vw;gap:1.2vh;border:1px solid rgba(255,215,0,.74);border-radius:1.45vw;background:linear-gradient(135deg,rgba(12,29,46,.78),rgba(15,40,61,.68));box-shadow:0 1.3vh 3vw rgba(0,0,0,.22);overflow:hidden}
 #pre .brand{width:7%;max-height:8vh;flex-shrink:0}
@@ -7,7 +7,7 @@
 #pre .team{border-radius:1vw;padding:1.2vh 1vw;font-size:2.2vw;background:rgba(10,27,42,.42);line-height:1.16;text-shadow:0 2px 4px #000}
 #pre .team>div:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #pre .icon{width:8vw;height:8vw;max-height:15vh;margin:0 auto 1vh;perspective:500px}
-/* V8.3: spin actual logo around its central vertical (Y) axis, not the image plane. */
+/* V8.4: spin actual logo around its central vertical (Y) axis, not the image plane. */
 #pre .team .icon{
   -webkit-perspective:500px;
   perspective:500px;
@@ -62,7 +62,7 @@
 #result .confetti{z-index:2}
 
 
-/* V8.3: camera-transparent victory stage. A bounded number of CSS particles, no video or extra network. */
+/* V8.4: camera-transparent victory stage. A bounded number of CSS particles, no video or extra network. */
 #victory{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:transparent;pointer-events:none;z-index:20}
 #victoryCard{z-index:2;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.05vh;width:63%;max-height:78%;padding:2.6vh 2.5vw 3vh;background:transparent;filter:drop-shadow(0 .2vh .2vw #000a);color:white;text-align:center;animation:victoryReveal .65s cubic-bezier(.16,1,.3,1) both}
 #victoryCup{font-size:3.3vw;line-height:1}
@@ -73,12 +73,36 @@
 #victoryScore{font-size:2.7vw;line-height:1.1;font-weight:800;color:#ffdc69;letter-spacing:.08em}
 #victoryDetail{font-size:1.2vw;letter-spacing:.1em;font-weight:700;color:#dfe8f4}
 #fireworks{position:absolute;inset:0;pointer-events:none;z-index:1}
-.fireSpark{position:absolute;width:7px;height:7px;border-radius:50%;opacity:0;background:var(--spark);box-shadow:0 0 10px var(--spark);animation:fireBurst 1.85s cubic-bezier(.1,.65,.3,1) both;will-change:transform,opacity}
+/* Large colored comet sparks and soft expanding rings; all transparent on camera. */
+.fireSpark{
+  position:absolute;width:var(--length);height:var(--size);border-radius:999px;
+  margin-left:calc(var(--length) / -2);margin-top:calc(var(--size) / -2);
+  opacity:0;
+  background:linear-gradient(90deg,transparent 0%,var(--spark) 40%,var(--spark) 72%,#fff 100%);
+  box-shadow:0 0 12px var(--spark),0 0 5px var(--spark);
+  animation:fireBurst var(--life) cubic-bezier(.12,.65,.3,1) both;
+  pointer-events:none;will-change:transform,opacity
+}
+.fireRing{
+  position:absolute;width:var(--ring);height:var(--ring);
+  margin-left:calc(var(--ring) / -2);margin-top:calc(var(--ring) / -2);
+  border-radius:50%;border:6px solid var(--spark);
+  background:radial-gradient(circle,transparent 47%,var(--spark) 85%,transparent 100%);
+  box-shadow:0 0 25px var(--spark);opacity:0;
+  animation:fireHalo 1.15s ease-out both;pointer-events:none
+}
 @keyframes fireBurst{
-  0%{opacity:0;transform:translate3d(0,0,0) scale(.4)}
+  0%{opacity:0;transform:translate3d(0,0,0) rotate(var(--angle)) scale(.35)}
   10%{opacity:1}
-  40%{opacity:1}
-  100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) scale(.1)}
+  55%{opacity:1}
+  78%{opacity:.85}
+  100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) rotate(var(--angle)) scale(.7)}
+}
+@keyframes fireHalo{
+  0%{opacity:0;transform:scale(.12)}
+  18%{opacity:.55}
+  55%{opacity:.3}
+  100%{opacity:0;transform:scale(1.6)}
 }
 @keyframes victoryReveal{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
 </style></head><body><section class="scene" id="pre" hidden><img class="brand" src="./IMG_7891.jpeg"><div class="title" id="tournament"></div><div class="match"><div class="team"><div class="icon"><img id="logoA" hidden><span>🏐</span></div><div id="nameA"></div></div><div class="vs">VS</div><div class="team"><div class="icon"><img id="logoB" hidden><span>🏐</span></div><div id="nameB"></div></div></div><div class="rules" id="rules"></div><div class="status">TRẬN ĐẤU SẮP BẮT ĐẦU</div></section><section class="scene" id="ads" hidden><div class="title">NHÀ TÀI TRỢ</div><img class="adlogo" src="./IMG_7891.jpeg"><div class="winnername">DŨNG SPORT</div><div class="title">HOTLINE: 0365 737 456</div><img class="adimage" id="adImage" hidden></section><section class="scene" id="result" hidden><div class="winnerhead">🏆<div class="icon" id="winnerBox"><img id="winnerLogo" hidden><span>🏐</span></div></div><div class="title" id="label"></div><div class="winnername" id="winner"></div><div class="final" id="final"></div><table id="results"></table><div id="note" class="rules"></div></section><section id="victory" hidden><div id="fireworks" aria-hidden="true"></div><div id="victoryCard"><div id="victoryCup">🏆</div><div id="victoryWord">VICTORY</div><div class="icon"><img id="victoryLogo" hidden alt=""><span>🏐</span></div><div id="victoryName"></div><div id="victoryScore"></div><div id="victoryDetail"></div></div></section><script type="module">import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -117,20 +141,39 @@ function clearVictory(){
 }
 function launchFireworks(){
   const stage=el('fireworks');stage.replaceChildren();
-  const bursts=[[14,25,0],[84,18,.45],[11,69,1.1],[88,65,1.55],[25,13,2.4],[75,15,3.05],[12,47,4.05],[87,43,4.7],[24,81,5.25],[76,80,5.8]];
-  const colors=['#ffdf73','#fff4bd','#ff795b','#ff7dbb','#64daff','#71ffba'];
-  bursts.forEach(([x,y,delay],i)=>{
+  // Percent positions around the victory title. 12 controlled bursts over 8s.
+  const bursts=[
+    [20,31,0,300],[80,22,.35,310],[12,70,.85,270],[87,69,1.35,280],
+    [35,13,1.9,240],[65,87,2.45,260],[16,43,3.05,320],[84,42,3.55,320],
+    [28,80,4.1,285],[72,15,4.55,265],[12,28,5.05,280],[88,76,5.5,290]
+  ];
+  const colors=['#ff334a','#ff8c18','#ffdf30','#62ff43','#00f5d4','#39a9ff','#7472ff','#bb45ff','#ff45be','#fff6b0'];
+  const fragment=document.createDocumentFragment();
+  bursts.forEach(([x,y,delay,radius],i)=>{
+    const primary=colors[i%colors.length];
+    const ring=document.createElement('i');ring.className='fireRing';
+    ring.style.left=x+'%';ring.style.top=y+'%';
+    ring.style.setProperty('--ring',Math.round(radius*.78)+'px');
+    ring.style.setProperty('--spark',primary);
+    ring.style.animationDelay=delay+'s';fragment.append(ring);
+    // 24 particles per burst, alternating radius and 5 hues per burst.
     for(let j=0;j<24;j++){
-      const a=j*Math.PI*2/24,r=115+((j*37+i*17)%100);
+      const a=(j*Math.PI*2/24)+(i%3)*.11;
+      const r=radius*(.72+((j*37+i*17)%29)/100);
       const spark=document.createElement('i');spark.className='fireSpark';
       spark.style.left=x+'%';spark.style.top=y+'%';
       spark.style.setProperty('--dx',Math.round(Math.cos(a)*r)+'px');
-      spark.style.setProperty('--dy',Math.round(Math.sin(a)*r+35)+'px');
-      spark.style.setProperty('--spark',colors[(i+Math.floor(j/4))%colors.length]);
+      spark.style.setProperty('--dy',Math.round(Math.sin(a)*r+30)+'px');
+      spark.style.setProperty('--angle',Math.round(a*180/Math.PI)+'deg');
+      spark.style.setProperty('--spark',colors[(i+Math.floor(j/5)*2)%colors.length]);
+      spark.style.setProperty('--size',(12+(j%4)*2)+'px');
+      spark.style.setProperty('--length',(24+(j%5)*4)+'px');
+      spark.style.setProperty('--life',(1.85+(j%4)*.12)+'s');
       spark.style.animationDelay=delay+'s';
-      stage.append(spark);
+      fragment.append(spark);
     }
   });
+  stage.append(fragment);
 }
 function syncVictory(d,s,scene){
   const side=finishSide(d,s),football=d.sport==='football',f=d.football||{};
