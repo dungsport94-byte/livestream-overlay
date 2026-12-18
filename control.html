@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DŨNG SPORT CONTROL V8.2</title>
+<title>DŨNG SPORT CONTROL V8.3</title>
 <link rel="apple-touch-icon" href="./IMG_7891.jpeg">
 
 <style>
@@ -244,6 +244,12 @@ summary {
 .ad-title{font-size:15px;font-weight:bold;overflow-wrap:anywhere}
 .v8hint{font-size:13px;line-height:1.45;color:#b8c8d8}
 #tickerState,#adRuntime{font-size:14px;color:#ffd700;overflow-wrap:anywhere}
+.set-adjust button{font-size:14px;min-height:44px;padding:8px 4px}
+.set-mode-buttons button{font-size:15px;min-height:44px;padding:8px}
+.set-mode-buttons button[aria-pressed="true"]{background:#27ae60;color:#fff;outline:2px solid #ffd700}
+.set-mode-buttons button[aria-pressed="false"]{background:#52687e;color:#fff}
+#setModeStatus{font-weight:700;color:#ffd700}
+.set-hint{font-size:13px;line-height:1.4;color:#ddd;margin:8px 0 0}
 </style>
 </head>
 
@@ -251,7 +257,7 @@ summary {
 
 <div class="container">
 
-<h2>DŨNG SPORT LIVE V8.2</h2>
+<h2>DŨNG SPORT LIVE V8.3</h2>
 
 <p>ĐIỀU KHIỂN BẢNG TỶ SỐ</p>
 
@@ -369,6 +375,16 @@ summary {
 
 </div>
 
+<div id="setModePanel" class="panel">
+  <h3>⚙ CHẾ ĐỘ SET</h3>
+  <div id="setModeStatus"></div>
+  <div class="buttons set-mode-buttons">
+    <button id="autoSetMode">TỰ ĐỘNG</button>
+    <button id="manualSetMode">THỦ CÔNG</button>
+  </div>
+  <p class="set-hint">Tự động chốt set thường và đưa điểm về 0. Set thắng trận vẫn xác nhận kết thúc để phát VICTORY.</p>
+  <button id="undoAutoSet" class="full minus" hidden>HOÀN TÁC SET TỰ ĐỘNG VỪA CHỐT</button>
+</div>
 <button id="confirmSet" class="full plus" hidden>XÁC NHẬN KẾT THÚC SET</button><div id="history" class="panel"></div><div class="teams">
 
 <div class="panel">
@@ -392,6 +408,10 @@ summary {
   <p>SET THẮNG</p>
 
   <div class="set" id="setA">0</div>
+  <div class="buttons set-adjust">
+    <button class="minus" data-set-side="A" data-set-step="-1" aria-label="Giảm set đội A">− SET</button>
+    <button class="plus" data-set-side="A" data-set-step="1" aria-label="Tăng set đội A">+ SET</button>
+  </div>
 
   
 
@@ -418,6 +438,10 @@ summary {
   <p>SET THẮNG</p>
 
   <div class="set" id="setB">0</div>
+  <div class="buttons set-adjust">
+    <button class="minus" data-set-side="B" data-set-step="-1" aria-label="Giảm set đội B">− SET</button>
+    <button class="plus" data-set-side="B" data-set-step="1" aria-label="Tăng set đội B">+ SET</button>
+  </div>
 
   
 
@@ -500,7 +524,7 @@ summary {
 </div>
 
 <div class="version">
-  DUNGSPORT CONTROL V8.2
+  DUNGSPORT CONTROL V8.3
 </div>
 
 </div>
@@ -548,6 +572,62 @@ const el = id => document.getElementById(id);
 
 function state(d){const r=d.rules||{}, best=[1,3,5].includes(+r.bestOf)?+r.bestOf:5, needed=Math.ceil(best/2), a=+d.scoreA||0,b=+d.scoreB||0,sa=+d.setA||0,sb=+d.setB||0,finished=sa>=needed||sb>=needed,current=Math.min(best,sa+sb+(finished?0:1)),target=best>1&&current===best?(+r.finalSetPoints||15):(+r.pointsPerSet||25),margin=r.winByTwo===false?1:2; const wins=(x,y)=>x>=target&&x-y>=margin; return {a,b,sa,sb,finished,current,target,needed,winner:finished?'':wins(a,b)?'A':wins(b,a)?'B':'',status:finished?'WINNER':wins(a,b)||wins(b,a)?'SET WIN':wins(a+1,b)||wins(b+1,a)?((wins(a+1,b)?sa:sb)===needed-1?'MATCH POINT':'SET POINT'):'',side:finished?(sa>=needed?'A':'B'):wins(a,b)||wins(a+1,b)?'A':wins(b,a)||wins(b+1,a)?'B':''};}
 function history(d){return Object.values(d.setHistory||{}).filter(x=>x&&Number.isInteger(x.number)).sort((a,b)=>a.number-b.number);}
+const autoSetEnabled=d=>d.autoSet!==false;
+const finalSetWin=s=>s.winner&&(s.winner==='A'?s.sa:s.sb)===s.needed-1;
+const scoreKnown=h=>Number.isFinite(h?.a)&&Number.isFinite(h?.b);
+// A set award and its score/history are committed atomically.
+function awardSet(d,s,at,undo=null){
+  if(!s.winner||s.finished||d.setHistory?.['s'+s.current])return;
+  const key='set'+s.winner;
+  const next={...d,[key]:(+d[key]||0)+1,setHistory:{...d.setHistory,['s'+s.current]:{number:s.current,a:s.a,b:s.b,winner:s.winner}},lastAutoSet:undo};
+  if(!state(next).finished){next.scoreA=0;next.scoreB=0;}
+  else{next.scene='live';next.adBanner=false;next.adAuto=false;next.victoryAt=at;}
+  return next;
+}
+function pointChange(d,key,step,at){
+  const s=state(d);
+  if(s.finished||(s.winner&&step>0))return;
+  const value=Math.max(0,(+d[key]||0)+step);
+  if(value===(+d[key]||0))return d;
+  const next={...d,[key]:value,lastAutoSet:null};
+  const n=state(next);
+  if(step>0&&autoSetEnabled(d)&&n.winner&&!finalSetWin(n)){
+    return awardSet(next,n,at,{number:n.current,side:n.winner,a:s.a,b:s.b});
+  }
+  return next;
+}
+function canUndoAutoSet(d){
+  const s=state(d),u=d.lastAutoSet,h=u&&d.setHistory?.['s'+u.number];
+  return !!(u&&h&&h.winner===u.side&&u.number===s.sa+s.sb&&!s.finished&&s.a===0&&s.b===0);
+}
+function undoAutoSet(d){
+  if(!canUndoAutoSet(d))return;
+  const u=d.lastAutoSet,h={...d.setHistory};delete h['s'+u.number];
+  const key='set'+u.side;
+  return {...d,[key]:Math.max(0,(+d[key]||0)-1),scoreA:u.a,scoreB:u.b,setHistory:h,lastAutoSet:null,victoryAt:null};
+}
+// Manual changes work in either mode. If the set was not actually played,
+// record its winner but leave the unavailable point score blank.
+function changeSet(d,side,step,at){
+  const s=state(d),key='set'+side,count=side==='A'?s.sa:s.sb,total=s.sa+s.sb;
+  if(!['A','B'].includes(side)||![-1,1].includes(step))return;
+  if(step===1){
+    if(s.finished||count>=s.needed||total>=2*s.needed-1)return;
+    if(s.winner===side)return awardSet(d,s,at);
+    const next={...d,[key]:count+1,setHistory:{...d.setHistory,['s'+(total+1)]:{number:total+1,winner:side,manual:true}},lastAutoSet:null};
+    if(state(next).finished){next.scene='live';next.adBanner=false;next.adAuto=false;next.victoryAt=at;}
+    return next;
+  }
+  if(count<=0)return;
+  const rows=history(d).filter(h=>h.number>=1&&h.number<=total);
+  const candidates=rows.filter(h=>h.winner===side);
+  let removed=candidates.length?candidates[candidates.length-1].number:0;
+  // A legacy manually entered set may have no score/history entry.
+  if(!removed){const used=new Set(rows.map(h=>h.number));for(let n=total;n>=1;n--)if(!used.has(n)){removed=n;break;}}
+  if(!removed)return;
+  const h={};for(const row of rows){if(row.number===removed)continue;const number=row.number-(row.number>removed?1:0);h['s'+number]={...row,number};}
+  return {...d,[key]:count-1,setHistory:h,lastAutoSet:null,victoryAt:null};
+}
 
 let latest=null,busy=false;
 let connected = false;
@@ -574,7 +654,17 @@ function refresh() {
   });
 
   el("logout").disabled = false;
-if(latest){const s=state(latest); el("confirmSet").hidden=latest.sport==='football'||!s.winner; el("confirmSet").disabled ||= !s.winner; document.querySelectorAll('[data-key]').forEach(b=>{b.disabled ||= s.finished || (!!s.winner && +b.dataset.step>0);}); el("saveRules").disabled ||= !!(s.a+s.b+s.sa+s.sb); el("resetScore").disabled ||= s.finished; }
+if(latest){const s=state(latest); el("confirmSet").hidden=latest.sport==='football'||!s.winner; el("confirmSet").disabled ||= !s.winner; document.querySelectorAll('[data-key]').forEach(b=>{b.disabled ||= s.finished || (!!s.winner && +b.dataset.step>0);}); el("saveRules").disabled ||= !!(s.a+s.b+s.sa+s.sb); el("resetScore").disabled ||= s.finished;
+  const auto=autoSetEnabled(latest);
+  el('setModeStatus').textContent=auto?'ĐANG BẬT TỰ ĐỘNG':'ĐANG DÙNG THỦ CÔNG';
+  el('autoSetMode').setAttribute('aria-pressed',String(auto));
+  el('manualSetMode').setAttribute('aria-pressed',String(!auto));
+  el('undoAutoSet').hidden=!canUndoAutoSet(latest);
+  document.querySelectorAll('[data-set-side]').forEach(b=>{
+    const count=b.dataset.setSide==='A'?s.sa:s.sb;
+    b.disabled ||= latest.sport==='football'||(+b.dataset.setStep<0?count<=0:s.finished||count>=s.needed);
+  });
+}
 }
 
 function getRules(d) {
@@ -748,7 +838,7 @@ onValue(board, snap => {
     el(k).textContent = d[k] ?? 0;
   });
 
-  latest=d; updateMatchStatus(d); const s=state(d); el("confirmSet").textContent=s.winner?`${(s.winner==='A'?s.sa:s.sb)===s.needed-1?'KẾT THÚC TRẬN':'XÁC NHẬN SET '+s.current}: ${d['team'+s.winner]||'ĐỘI '+s.winner} (${s.a}–${s.b})`:''; el("history").textContent=history(d).map(h=>`SET ${h.number}: ${h.a}–${h.b}`).join(' | ')||'Chưa có lịch sử set'; refresh(); render7(d);
+  latest=d; updateMatchStatus(d); const s=state(d); el("confirmSet").textContent=s.winner?`${(s.winner==='A'?s.sa:s.sb)===s.needed-1?'KẾT THÚC TRẬN':'XÁC NHẬN SET '+s.current}: ${d['team'+s.winner]||'ĐỘI '+s.winner} (${s.a}–${s.b})`:''; el("history").textContent=history(d).map(h=>`SET ${h.number}: ${scoreKnown(h)?h.a+"–"+h.b:"— (thủ công)"}`).join(' | ')||'Chưa có lịch sử set'; refresh(); render7(d);
 
 }, e => {
 
@@ -837,10 +927,37 @@ el("saveRules").onclick = async () => {
 };
 
 async function transact(fn){if(!authorized||!connected||busy||!latest)return;busy=true;refresh();try{const result=await runTransaction(board,d=>d?fn(d):undefined,{applyLocally:false});if(!result.committed)alert('Dữ liệu đã thay đổi hoặc thao tác không hợp lệ. Kiểm tra lại.');return result.committed;}catch(e){alert('Lỗi Firebase: '+e.message);return false;}finally{busy=false;refresh();}}
-document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{const key=b.dataset.key,step=+b.dataset.step,old=state(latest),epoch=latest.matchEpoch||'';transact(d=>{const s=state(d);if(d.sport==='football'||(d.matchEpoch||'')!==epoch||s.current!==old.current||s.finished||(s.winner&&step>0))return;return {...d,[key]:Math.max(0,(+d[key]||0)+step)};});});
-el('confirmSet').onclick=()=>{const old=state(latest),epoch=latest.matchEpoch||'';if(!old.winner||!confirm((old.winner==='A'?old.sa:old.sb)===old.needed-1?'Xác nhận kết thúc trận và hiển thị VICTORY trên màn hình thi đấu?':'Xác nhận kết thúc set '+old.current+'?'))return;transact(d=>{const s=state(d);if(d.sport==='football'||(d.matchEpoch||'')!==epoch||s.current!==old.current||s.a!==old.a||s.b!==old.b||s.sa!==old.sa||s.sb!==old.sb||s.winner!==old.winner||!s.winner||d.setHistory?.['s'+s.current])return;const key='set'+s.winner;const next={...d,[key]:(+d[key]||0)+1,setHistory:{...d.setHistory,['s'+s.current]:{number:s.current,a:s.a,b:s.b,winner:s.winner}}};if(!state(next).finished){next.scoreA=0;next.scoreB=0;}else{next.scene='live';next.adBanner=false;next.adAuto=false;next.victoryAt=now();}return next;});};
-el('resetScore').onclick=()=>{if(confirm('Xóa điểm set hiện tại?'))transact(d=>state(d).finished?undefined:{...d,scoreA:0,scoreB:0});};
-el('resetAll').onclick=()=>{if(confirm('Xóa toàn bộ điểm, set và lịch sử trận hiện tại?')){const epoch=Date.now()+'-'+Math.random();transact(d=>({...d,scoreA:0,scoreB:0,setA:0,setB:0,setHistory:null,matchEpoch:epoch,victoryAt:null}));}};
+document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{
+  const key=b.dataset.key,step=+b.dataset.step,old=state(latest),epoch=latest.matchEpoch||'';
+  transact(d=>{const s=state(d);if(d.sport==='football'||(d.matchEpoch||'')!==epoch||s.current!==old.current||s.sa!==old.sa||s.sb!==old.sb)return;return pointChange(d,key,step,now());});
+});
+for(const [id,autoSet] of [['autoSetMode',true],['manualSetMode',false]])el(id).onclick=()=>transact(d=>{
+  if(d.sport==='football')return;
+  const next={...d,autoSet};
+  const s=state(next);
+  // Do not retroactively award a waiting set when changing mode.
+  return next;
+});
+document.querySelectorAll('[data-set-side]').forEach(b=>b.onclick=()=>{
+  const side=b.dataset.setSide,step=+b.dataset.setStep,old=state(latest),epoch=latest.matchEpoch||'';
+  const final=step===1&&(side==='A'?old.sa:old.sb)===old.needed-1;
+  const msg=step===1&&old.winner===side?'Xác nhận chốt set cho đội '+side+'?':
+    (step>0?'Cộng':'Trừ')+' 1 set thắng đội '+side+'? Điểm set hiện tại giữ nguyên.';
+  if(!confirm(final?msg+' Đây là set thắng trận. Hiển thị VICTORY?':msg))return;
+  transact(d=>{const s=state(d);if(d.sport==='football'||(d.matchEpoch||'')!==epoch||s.a!==old.a||s.b!==old.b||s.sa!==old.sa||s.sb!==old.sb)return;return changeSet(d,side,step,now());});
+});
+el('undoAutoSet').onclick=()=>{
+  const epoch=latest.matchEpoch||'',u=JSON.stringify(latest.lastAutoSet||null);
+  if(!confirm('Hoàn tác set tự động vừa chốt và khôi phục điểm trước điểm thắng set?'))return;
+  transact(d=>d.sport!=='football'&&(d.matchEpoch||'')===epoch&&JSON.stringify(d.lastAutoSet||null)===u?undoAutoSet(d):undefined);
+};
+el('confirmSet').onclick=()=>{
+  const old=state(latest),epoch=latest.matchEpoch||'';
+  if(!old.winner||!confirm(finalSetWin(old)?'Xác nhận kết thúc trận và hiển thị VICTORY trên màn hình thi đấu?':'Xác nhận kết thúc set '+old.current+'?'))return;
+  transact(d=>{const s=state(d);if(d.sport==='football'||(d.matchEpoch||'')!==epoch||s.current!==old.current||s.a!==old.a||s.b!==old.b||s.sa!==old.sa||s.sb!==old.sb||s.winner!==old.winner)return;return awardSet(d,s,now());});
+};
+el('resetScore').onclick=()=>{if(confirm('Xóa điểm set hiện tại?'))transact(d=>state(d).finished?undefined:{...d,scoreA:0,scoreB:0,lastAutoSet:null});};
+el('resetAll').onclick=()=>{if(confirm('Xóa toàn bộ điểm, set và lịch sử trận hiện tại?')){const epoch=Date.now()+'-'+Math.random();transact(d=>({...d,scoreA:0,scoreB:0,setA:0,setB:0,setHistory:null,matchEpoch:epoch,victoryAt:null,lastAutoSet:null}));}};
 el("logout").onclick = () => signOut(auth);
   // ========================================
 // DUNGSPORT LIVE V6 - SCENE CONTROL
@@ -1008,7 +1125,7 @@ function luKey(){return (latest?.sport==='football'?'football':'volleyball')+el(
 el('luLoad').onclick=()=>{const l=latest?.lineups?.[luKey()]||{};el('luSize').value=l.size|| (latest?.sport==='football'?7:4);el('luCoach').value=l.coach||'';el('luPlayers').value=l.players||'';el('luSubs').value=l.subs||'';};el('luSide').onchange=el('luLoad').onclick;
 el('luSave').onclick=()=>write({['lineups/'+luKey()]:{size:+el('luSize').value,coach:el('luCoach').value.slice(0,80),players:el('luPlayers').value.slice(0,2000),subs:el('luSubs').value.slice(0,1000),mode:'text'}});
 el('luImage').onclick=async()=>{try{const key=luKey(),image=await imageFile('luFile');await write({['lineups/'+key]:{mode:'image',image}});}catch(e){alert(e.message);}};
-let adCache='';function render7(d){const f=football(d),is=d.sport==='football';el('sportStatus').textContent=is?'⚽ BÓNG ĐÁ':'🏐 BÓNG CHUYỀN';el('football').hidden=!is;for(const e of [document.querySelector('.match-info'),document.querySelector('.teams'),el('confirmSet'),el('resetScore'),el('resetAll'),el('history'),el('saveRules').closest('details')])if(e)e.hidden=is||(e.id==='confirmSet'&&!state(d).winner);el('fScore').textContent=(d.teamA||'A')+' '+(+f.a||0)+' – '+(+f.b||0)+' '+(d.teamB||'B');el('fPeriod').textContent=f.finished?'FULL TIME':(['','Hiệp 1','Hiệp 2','Hiệp phụ 1','Hiệp phụ 2','Luân lưu'][f.period||1])+' | '+(f.minutes||25)+' phút | +'+(f.added||0);el('fPens').textContent='Penalty '+(+f.pa||0)+' – '+(+f.pb||0);el('fLog').textContent=Object.values(f.log||{}).slice(-8).map(e=>fmt(e.time)+' '+e.title+' '+e.side+' '+e.player).join(' | ');renderAdList(d);render8(d);refresh();}
+let adCache='';function render7(d){const f=football(d),is=d.sport==='football';el('sportStatus').textContent=is?'⚽ BÓNG ĐÁ':'🏐 BÓNG CHUYỀN';el('football').hidden=!is;for(const e of [document.querySelector('.match-info'),document.querySelector('.teams'),el('confirmSet'),el('resetScore'),el('resetAll'),el('history'),el('setModePanel'),el('saveRules').closest('details')])if(e)e.hidden=is||(e.id==='confirmSet'&&!state(d).winner);el('fScore').textContent=(d.teamA||'A')+' '+(+f.a||0)+' – '+(+f.b||0)+' '+(d.teamB||'B');el('fPeriod').textContent=f.finished?'FULL TIME':(['','Hiệp 1','Hiệp 2','Hiệp phụ 1','Hiệp phụ 2','Luân lưu'][f.period||1])+' | '+(f.minutes||25)+' phút | +'+(f.added||0);el('fPens').textContent='Penalty '+(+f.pa||0)+' – '+(+f.pb||0);el('fLog').textContent=Object.values(f.log||{}).slice(-8).map(e=>fmt(e.time)+' '+e.title+' '+e.side+' '+e.player).join(' | ');renderAdList(d);render8(d);refresh();}
 setInterval(()=>{if(latest){const f=football(latest),n=elapsed(f),limit=(+f.minutes||25)*60;el('fClock').textContent=fmt(n+clockBase(f));el('fWarning').textContent=f.finished?'ĐÃ KẾT THÚC':+f.period>=3?'':n>=limit+(+f.added||0)*60?'ĐÃ HẾT THỜI GIAN DỰ KIẾN — CHỜ TRỌNG TÀI':n>=limit?'ĐANG BÙ GIỜ':'';}},250);
 
 // V8: Ticker và lớp hiển thị. Các giá trị cũ vẫn hợp lệ nếu chưa thiết lập V8.
