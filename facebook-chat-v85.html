@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://graph.facebook.com; form-action 'none'; base-uri 'none'">
+<title>Dũng Sport — Bình luận</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui,-apple-system,sans-serif;background:#0e1b28;color:#fff}*{box-sizing:border-box}body{margin:0;padding:8px;overflow-wrap:anywhere}header{display:flex;align-items:center;gap:7px;justify-content:space-between;border-bottom:1px solid #34495a;padding:0 0 6px}h1{font-size:15px;margin:0;color:#ffdb35}button,input{font:inherit;border:1px solid #526777;border-radius:7px;padding:7px;color:white;background:#1b2e40}button{cursor:pointer;min-height:34px}button.primary{background:#f9d33b;color:#131c26;font-weight:700;border:0}label{display:block;font-size:12px;margin-top:8px}input{width:100%;margin-top:3px;min-width:0}#config{padding-bottom:8px}#status{font-size:12px;color:#b5c8d4;margin:7px 0;line-height:1.3}#status.bad{color:#ff9e8d}.row{display:flex;gap:6px;margin-top:8px}.row button{flex:1}article{padding:6px 2px;border-bottom:1px solid #34495a;line-height:1.3}.name{font-size:12px;color:#ffe16a;font-weight:700}.msg{font-size:15px;white-space:pre-wrap}.time{font-size:10px;color:#9cb1c2;float:right}small{display:block;color:#9fb3c4;margin-top:5px}#comments{margin:0;padding:0}
+</style>
+</head>
+<body>
+<header><h1>Bình luận Dũng Sport</h1><button id="settings" aria-label="Cài đặt">⚙</button></header>
+<div id="config">
+<label for="post">ID bài viết livestream</label>
+<input id="post" inputmode="numeric" value="108398387223460_2085970888773089" spellcheck="false" autocomplete="off">
+<label for="token">Page Access Token (chỉ nhập tại đây)</label>
+<input id="token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false">
+<div class="row"><button class="primary" id="start">Kết nối</button><button id="demo">Xem thử</button></div>
+<small>Bản thử nghiệm. Token chỉ giữ trong bộ nhớ trang, không lưu, không gửi vào URL. ID mặc định là bài TEST LIVE cũ.</small>
+</div>
+<div id="status" role="status" aria-live="polite">Chưa kết nối.</div>
+<main id="comments" aria-label="Bình luận mới"></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let token='',post='',timer=0,controller=null,run=0,failures=0;
+const list=$('comments'), status=$('status'), config=$('config');
+function say(s,bad=false){status.textContent=s;status.classList.toggle('bad',bad)}
+function stop(){run++;clearTimeout(timer);controller?.abort();controller=null;token='';post='';$('token').value='';failures=0}
+function text(tag,cls,value){const e=document.createElement(tag);e.className=cls;e.textContent=value;return e}
+function render(items){
+ list.replaceChildren();
+ const seen=new Set();
+ for(const item of items){
+  if(!item.id||seen.has(item.id))continue;seen.add(item.id);if(seen.size>5)break;
+  const row=document.createElement('article');
+  const d=new Date(item.created_time||'');
+  row.append(text('span','time',Number.isNaN(+d)?'':d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})));
+  row.append(text('div','name',item.from?.name||'Người xem'));
+  row.append(text('div','msg',item.message||'(Bình luận không có văn bản)'));
+  list.append(row);
+ }
+}
+async function poll(n){
+ if(n!==run||!token)return;
+ let delay=5000;
+ controller=new AbortController();
+ const timeout=setTimeout(()=>controller?.abort(),15000);
+ try{
+  const url=new URL('https://graph.facebook.com/v27.0/'+post+'/comments');
+  url.search=new URLSearchParams({fields:'id,from,message,created_time',order:'reverse_chronological',limit:'20'}).toString();
+  const r=await fetch(url,{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal});
+  const data=await r.json();
+  if(n!==run)return;
+  if(!r.ok||data.error){const code=Number(data.error?.code||0);if([190,10,200,100].includes(code)){stop();config.hidden=false;say('Meta từ chối yêu cầu (mã '+code+'). Kiểm tra ID, token và quyền Trang.',true);return}throw new Error('api')}
+  failures=0;render(Array.isArray(data.data)?data.data:[]);
+  say((list.childElementCount?'Đã cập nhật':'Chưa có bình luận')+' • '+new Date().toLocaleTimeString('vi-VN'));
+ }catch(e){
+  if(n!==run)return;
+  failures++;delay=Math.min(60000,5000*2**Math.min(failures,4));
+  say('Không đọc được API. Thử lại sau '+Math.round(delay/1000)+' giây.',true);
+ }finally{
+  clearTimeout(timeout);
+  if(n===run&&token)timer=setTimeout(()=>poll(n),delay);
+ }
+}
+$('start').onclick=()=>{
+ const id=$('post').value.trim(),secret=$('token').value.trim();
+ if(!/^\d{5,30}(?:_\d{5,30})?$/.test(id)||secret.length<20){say('Nhập ID và Page Access Token hợp lệ.',true);return}
+ stop();post=id;token=secret;config.hidden=true;list.replaceChildren();say('Đang kết nối…');poll(run);
+};
+$('settings').onclick=()=>{stop();config.hidden=false;list.replaceChildren();say('Đã ngắt kết nối.')};
+$('demo').onclick=()=>{stop();config.hidden=true;say('DỮ LIỆU MẪU • không kết nối Facebook');render([{id:'1',from:{name:'Dũng Sport'},message:'Test hiển thị bình luận.',created_time:new Date().toISOString()},{id:'2',from:{name:'Khán giả mẫu'},message:'Cổ vũ hai đội!',created_time:new Date().toISOString()}])};
+window.addEventListener('pagehide',stop);
+</script>
+</body>
+</html>
