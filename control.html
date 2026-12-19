@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DŨNG SPORT CONTROL V8.4</title>
+<title>DŨNG SPORT CONTROL V8.6 PRO</title>
 <link rel="apple-touch-icon" href="./IMG_7891.jpeg">
 
 <style>
@@ -250,6 +250,10 @@ summary {
 .set-mode-buttons button[aria-pressed="false"]{background:#52687e;color:#fff}
 #setModeStatus{font-weight:700;color:#ffd700}
 .set-hint{font-size:13px;line-height:1.4;color:#ddd;margin:8px 0 0}
+.ds-live-links{display:flex;gap:8px;margin:0 0 12px}
+.ds-live-links a{flex:1;min-width:0;padding:12px 8px;text-decoration:none;border-radius:8px;font-size:14px;font-weight:bold;background:#243d55;color:#fff;border:1px solid #51677b;display:flex;align-items:center;justify-content:center}
+.ds-live-links a:first-child{background:#ffd700;color:#111;border-color:#ffd700}
+.ds-live-links a:active{opacity:.8}
 </style>
 </head>
 
@@ -257,7 +261,7 @@ summary {
 
 <div class="container">
 
-<h2>DŨNG SPORT LIVE V8.4</h2>
+<h2>DŨNG SPORT LIVE V8.6 PRO</h2>
 
 <p>ĐIỀU KHIỂN BẢNG TỶ SỐ</p>
 
@@ -276,6 +280,10 @@ summary {
 <p id="status">Chưa đăng nhập</p>
 
 <div id="control" hidden>
+<nav class="ds-live-links" aria-label="Livestream Facebook">
+  <a href="https://dungsport-live-v85.dung-sport-94.workers.dev/manage" referrerpolicy="no-referrer">● QUẢN LÝ LIVESTREAM</a>
+  <a href="https://dungsport-live-v85.dung-sport-94.workers.dev/" referrerpolicy="no-referrer">BÌNH LUẬN</a>
+</nav>
 <div class="panel"><button id="volMode">🏐 BÓNG CHUYỀN</button> <button id="footMode">⚽ BÓNG ĐÁ</button><div id="sportStatus"></div></div><details class="panel"><summary>⚙ CÀI ĐẶT HIỂN THỊ BẢNG TỶ SỐ</summary><p>Bóng đá</p><select id="sizeFootball"><option value="60">60%</option><option value="70">70%</option><option value="75">75%</option><option value="85">85%</option><option value="100">100%</option></select><p>Bóng chuyền</p><select id="sizeVolleyball"><option value="60">60%</option><option value="70">70%</option><option value="75">75%</option><option value="85">85%</option><option value="100">100%</option></select><p id="sizeStatus" role="status"></p><button id="saveSizes" class="full">LƯU KÍCH THƯỚC</button></details>
   <div class="panel" id="football" hidden><h3>⚽ ĐIỀU KHIỂN BÓNG ĐÁ</h3><h2 id="fScore"></h2><div id="fClock"></div><div id="fPeriod"></div><div id="fWarning" role="status"></div><div class="buttons"><button id="faMinus" class="minus">A −</button><button id="faPlus" class="plus">A +</button><button id="fbMinus" class="minus">B −</button><button id="fbPlus" class="plus">B +</button></div><label>Phút mỗi hiệp</label><input id="fMinutes" type="number" min="1" max="45" value="25"><button id="fSaveMinutes">Lưu thời lượng</button><select id="fHalf"><option value="1">Hiệp 1</option><option value="2">Hiệp 2</option><option value="3">Hiệp phụ 1</option><option value="4">Hiệp phụ 2</option><option value="5">Luân lưu</option></select><label>Đồng hồ hiệp 2</label><select id="fClockMode"><option value="0">Bắt đầu từ 00:00</option><option value="1">Tiếp nối thời lượng hiệp 1</option></select><button id="fSetHalf">Chọn hiệp (reset đồng hồ)</button><button id="fStart">Bắt đầu / tiếp tục</button><button id="fPause">Tạm dừng</button><button id="fBreak" class="full">NGHỈ GIỮA HIỆP</button><button id="fLive" class="plus full">TRỞ LẠI THI ĐẤU</button><div class="fgrid"><label>Phút<input id="fTime" type="number" min="0" max="120" inputmode="numeric" placeholder="24"></label><label>Giây<input id="fTimeSec" type="number" min="0" max="59" inputmode="numeric" placeholder="00"></label></div><button id="fSetTime">Đặt thời gian</button><input id="fAdded" type="number" min="0" max="30" placeholder="Bù giờ (phút)"><button id="fSaveAdded">Lưu bù giờ</button><select id="fSide"><option>A</option><option>B</option></select><select id="fEvent"><option>THẺ VÀNG</option><option>THẺ ĐỎ</option><option>THAY NGƯỜI</option><option>GOAL</option></select><input id="fPlayer" placeholder="Tên / số áo cầu thủ"><button id="fSendEvent">Hiện thông báo</button><div id="fPens"></div><button id="pa">Penalty A +</button><button id="pb">Penalty B +</button><button id="pam">Penalty A −</button><button id="pbm">Penalty B −</button><button id="fFinish">KẾT THÚC TRẬN</button><button id="fReset" class="minus">RESET BÓNG ĐÁ</button><div id="fLog"></div></div>
 <details class="panel settings">
@@ -524,7 +532,7 @@ summary {
 </div>
 
 <div class="version">
-  DUNGSPORT CONTROL V8.4
+  DUNGSPORT CONTROL V8.6 PRO
 </div>
 
 </div>
