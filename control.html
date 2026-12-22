@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DŨNG SPORT CONTROL V8.7 PRO</title>
+<title>DŨNG SPORT CONTROL V8.7.1 PRO</title>
 <link rel="apple-touch-icon" href="./IMG_7891.jpeg">
 
 <style>
@@ -261,7 +261,7 @@ summary {
 
 <div class="container">
 
-<h2>DŨNG SPORT LIVE V8.7 PRO</h2>
+<h2>DŨNG SPORT LIVE V8.7.1 PRO</h2>
 
 <p>ĐIỀU KHIỂN BẢNG TỶ SỐ</p>
 
@@ -286,14 +286,17 @@ summary {
 <a href="https://dungsport-live-v85.dung-sport-94.workers.dev/quality" referrerpolicy="no-referrer">CHẤT LƯỢNG LIVE</a></nav>
 <details id="teamLibraryPanel" class="panel settings">
 <summary>THƯ VIỆN ĐỘI BÓNG / LOGO</summary>
-<p class="v8hint">Chọn giải → lưu nhiều logo → chọn đội A/B. Tên tệp là tên đội, có thể sửa trước khi lưu. Danh sách lưu trên Safari máy 2.</p>
+<p class="v8hint">Thư viện đồng bộ Firebase giữa máy tính và máy 2. Chọn giải, nhập logo, sửa tên rồi lưu. Trận đang phát chỉ đổi khi bấm LƯU THÔNG TIN.</p>
 <label>Giải đã lưu</label><select id="leaguePick"></select>
 <input id="leagueNew" maxlength="120" placeholder="Tên giải mới"><button id="leagueAdd" class="full">TẠO / CHỌN GIẢI</button>
+<div class="v87quick"><button id="leagueRename">Đổi tên giải</button><button id="leagueDelete" class="minus">Xóa giải</button></div>
 <label>Chọn nhiều logo (PNG, JPG, WEBP)</label><input id="teamFiles" type="file" multiple accept="image/png,image/jpeg,image/webp">
 <div id="teamDraft"></div><button id="teamBulkSave" class="full plus" hidden>LƯU TOÀN BỘ LOGO ĐÃ CHỌN</button>
 <p id="teamLibStatus" role="status"></p><button id="teamSelectAll">Chọn tất cả</button><button id="teamBulkDelete" class="minus">Xóa đội đã chọn</button>
+<input id="teamSearch" type="search" placeholder="Tìm tên đội trong giải">
 <div id="teamList"></div>
-<button id="teamExport">Sao lưu JSON</button><label>Khôi phục bản sao lưu (thay thư viện hiện tại)</label><input id="teamImport" type="file" accept=".json,application/json">
+<div id="teamEdit" class="settings" hidden><h3>Sửa đội đã lưu</h3><img id="editTeamPreview" style="width:80px;height:80px;object-fit:contain" alt="Logo đang sửa"><label>Tên đội</label><input id="editTeamName" maxlength="100"><label>Thay logo (không chọn nếu giữ logo cũ)</label><input id="editTeamFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="v87quick"><button id="editTeamSave" class="plus">LƯU ĐỘI</button><button id="editTeamCancel">Hủy</button></div></div>
+<button id="teamExport">Sao lưu JSON</button><button id="teamMigrate" class="full">NHẬP THƯ VIỆN V8.7 CŨ TRÊN THIẾT BỊ NÀY</button><button id="teamLocalExport">Sao lưu thư viện cục bộ V8.7</button><label>Nhập bản sao JSON (thêm đội mới, không ghi đè đội trùng)</label><input id="teamImport" type="file" accept=".json,application/json">
 </details>
 <details class="panel settings">
 
@@ -555,7 +558,7 @@ summary {
 </div>
 
 <div class="version">
-  DUNGSPORT CONTROL V8.7 PRO
+  DUNGSPORT CONTROL V8.7.1 PRO
 </div>
 
 </div>
@@ -682,10 +685,12 @@ function refresh() {
 
   document.querySelectorAll("#control button")
   .forEach(b => {
-    b.disabled = b.closest("#teamLibraryPanel") ? !authorized : (!connected || !authorized || busy || !latest);
+    if(b.closest("#teamLibraryPanel"))return;
+    b.disabled = !connected || !authorized || busy || !latest;
   });
 
   el("logout").disabled = false;
+  syncLibraryControls();
 if(latest){const s=state(latest); el("confirmSet").hidden=latest.sport==='football'||!s.winner; el("confirmSet").disabled ||= !s.winner; document.querySelectorAll('[data-key]').forEach(b=>{b.disabled ||= s.finished || (!!s.winner && +b.dataset.step>0);}); el("saveRules").disabled ||= !!(s.a+s.b+s.sa+s.sb); el("resetScore").disabled ||= s.finished;
   const auto=autoSetEnabled(latest);
   el('setModeStatus').textContent=auto?'ĐANG BẬT TỰ ĐỘNG':'ĐANG DÙNG THỦ CÔNG';
@@ -1186,46 +1191,99 @@ const validSize=(v,fallback)=>[60,70,75,85,100].includes(Number(v))?Number(v):fa
 let savedSizes=null;
 onValue(board,snap=>{const d=snap.val()||{},a=validSize(d.displaySizes?.football,75),b=validSize(d.displaySizes?.volleyball,100),key=a+':'+b;if(key!==savedSizes){savedSizes=key;el('sizeFootball').value=a;el('sizeVolleyball').value=b;}});
 el('saveSizes').onclick=async()=>{const b=el('saveSizes');b.disabled=true;try{const ok=await write({'displaySizes/football':validSize(el('sizeFootball').value,75),'displaySizes/volleyball':validSize(el('sizeVolleyball').value,100)});el('sizeStatus').textContent=ok?'Đã lưu kích thước':'Chưa lưu được — kiểm tra kết nối';}finally{b.disabled=false;}};
-// V8.7: layout and league library. No changes to scores, clocks or scenes.
-let library=[],selectedLeague='',draft=[],libraryOK=true,loadBusy=false;
-const libraryKey='dungsport-v87-team-library',leagueKey='dungsport-v87-active-league';
-try{library=validateLibrary(JSON.parse(localStorage.getItem(libraryKey)||'[]'));selectedLeague=localStorage.getItem(leagueKey)||'';}catch(e){libraryOK=false;el('teamLibStatus').textContent='Không đọc được thư viện. Khôi phục bản sao lưu hoặc kiểm tra Safari.';}
+// V8.7.1 — shared, owner-only library, independent from live scoreboard.
+let library=[],selectedLeague='',draft=[],libraryOK=false,loadBusy=false,savingLibrary=false,serverRaw=null,libraryListener=null,libraryGeneration=0,editTeam=null;
+const libraryKey='dungsport-v87-team-library',leagueKey='dungsport-v87-active-league',libraryRef=ref(db,'teamLibraryV871');
+try{selectedLeague=localStorage.getItem(leagueKey)||'';}catch{}
 const league=()=>library.find(g=>teamKey(g.name)===teamKey(selectedLeague));
 const teamsNow=()=>league()?.teams||[];
-function storeLibrary(next){
- try{const checked=validateLibrary(next),raw=JSON.stringify(checked);if(raw.length>3000000)throw Error('Thư viện quá lớn. Xóa bớt hoặc sao lưu rồi chia giải.');localStorage.setItem(libraryKey,raw);library=checked;libraryOK=true;return true;}catch(e){el('teamLibStatus').textContent=e.message||'Không lưu được trên Safari';return false;}
+const canWriteLibrary=()=>authorized&&connected&&libraryOK&&!savingLibrary&&!loadBusy;
+const libraryStatus=t=>{el('teamLibStatus').textContent=t;};
+function syncLibraryControls(){
+ for(const b of el('teamLibraryPanel').querySelectorAll('button'))b.disabled=b.id==='teamLocalExport'?!authorized:!canWriteLibrary();
+ for(const id of ['teamFiles','teamImport','editTeamFile'])el(id).disabled=!canWriteLibrary();
 }
-function setLeague(name){selectedLeague=name;try{localStorage.setItem(leagueKey,name);}catch{}draft=[];renderTeams();}
+function parseCloud(raw){if(raw===null)return [];if(typeof raw!=='string'||raw.length>3000000)throw Error('Dữ liệu thư viện không hợp lệ');return validateLibrary(JSON.parse(raw));}
+function cloudText(v){const text=JSON.stringify(validateLibrary(v));if(text.length>3000000)throw Error('Thư viện đã vượt giới hạn 3 MB. Sao lưu và xóa bớt đội.');return text;}
+async function storeLibrary(next,expected=serverRaw){
+ if(!canWriteLibrary()){libraryStatus('Chưa kết nối thư viện Firebase. Kiểm tra mạng hoặc quyền truy cập.');return false;}
+ let raw;try{raw=cloudText(next);}catch(e){libraryStatus(e.message);return false;}
+ if(expected!==serverRaw){libraryStatus('Thư viện đã đổi trên máy khác. Kiểm tra rồi thao tác lại.');return false;}
+ const generation=libraryGeneration;savingLibrary=true;syncLibraryControls();libraryStatus('Đang lưu lên Firebase…');
+ try{
+  const result=await runTransaction(libraryRef,current=>current===expected?raw:undefined,{applyLocally:false});
+  if(generation!==libraryGeneration)return false;
+  if(!result.committed){libraryStatus('Máy khác vừa thay đổi thư viện. Không ghi đè; kiểm tra rồi thử lại.');return false;}
+  // onValue is authoritative; never copy an older result over a newer server event.
+  if(serverRaw===expected){serverRaw=raw;library=parseCloud(raw);ensureLeague();renderTeams();}
+  libraryStatus('✓ Đã đồng bộ Firebase • '+new Date().toLocaleTimeString('vi-VN'));
+  return true;
+ }catch(e){if(generation===libraryGeneration)libraryStatus('Lưu thất bại — '+(e.code||e.message||'kiểm tra quyền Firebase'));return false;}
+ finally{if(generation===libraryGeneration){savingLibrary=false;syncLibraryControls();}}
+}
+function ensureLeague(){if(!league())selectedLeague=library.length===1?library[0].name:'';}
+function setLeague(name){if(loadBusy||savingLibrary)return;if(draft.length&&!confirm('Bỏ danh sách logo chưa lưu để chuyển giải?')){el('leaguePick').value=selectedLeague;return;}selectedLeague=name;try{localStorage.setItem(leagueKey,name);}catch{}draft=[];cancelTeamEdit();renderTeams();}
 function option(select,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}
 function renderTeams(){
  const pick=el('leaguePick');pick.replaceChildren();option(pick,'','— Chọn giải —');for(const g of library)option(pick,g.name,g.name);pick.value=selectedLeague;
- const list=el('teamList');list.replaceChildren();for(const t of teamsNow()){
-  const row=document.createElement('label'),check=document.createElement('input'),im=document.createElement('img'),label=document.createElement('span');
-  row.className='v87teamrow';check.type='checkbox';check.dataset.team=t.name;im.src=t.logo;im.alt='';label.textContent=t.name;row.append(check,im,label);list.append(row);
+ const q=teamKey(el('teamSearch').value),list=el('teamList');list.replaceChildren();
+ for(const t of teamsNow().filter(x=>teamKey(x.name).includes(q))){
+  const row=document.createElement('div'),check=document.createElement('input'),im=document.createElement('img'),label=document.createElement('span'),edit=document.createElement('button');
+  row.className='v87teamrow';check.type='checkbox';check.dataset.team=t.name;check.setAttribute('aria-label','Chọn '+t.name);im.src=t.logo;im.alt='';label.textContent=t.name;edit.textContent='Sửa';edit.onclick=()=>startTeamEdit(t);row.append(check,im,label,edit);list.append(row);
  }
  for(const side of ['A','B']){const s=el('pickTeam'+side),val=el('team'+side).value;s.replaceChildren();option(s,'','— Chọn đội '+side+' —');for(const t of teamsNow())option(s,t.name,t.name);s.value=teamMatch(teamsNow(),val)?.name||'';}
- drawDraft();if(libraryOK)el('teamLibStatus').textContent=(league()?teamsNow().length+' đội • '+league().name:'Chưa chọn giải')+' (lưu cục bộ)';
+ drawDraft();showMatchHint();syncLibraryControls();if(libraryOK&&!savingLibrary)libraryStatus((league()?teamsNow().length+' đội • '+league().name:'Chưa chọn giải')+' • Đã tải từ Firebase');
 }
+function attachCloudLibrary(){
+ const generation=++libraryGeneration;if(libraryListener)libraryListener();libraryListener=null;library=[];libraryOK=false;serverRaw=null;savingLibrary=false;draft=[];cancelTeamEdit();renderTeams();
+ if(!authorized){libraryStatus('Đăng nhập để đồng bộ thư viện.');return;}
+ libraryStatus('Đang tải thư viện Firebase…');
+ libraryListener=onValue(libraryRef,s=>{
+  if(generation!==libraryGeneration||!authorized)return;
+  try{const val=s.val(),next=parseCloud(val);serverRaw=val;library=next;libraryOK=true;ensureLeague();renderTeams();}
+  catch(e){libraryOK=false;library=[];renderTeams();libraryStatus(e.message);}
+ },e=>{if(generation!==libraryGeneration)return;libraryOK=false;library=[];renderTeams();libraryStatus('Chưa có quyền đọc thư viện Firebase. Kiểm tra Rules ('+(e.code||'permission')+').');});
+}
+onAuthStateChanged(auth,()=>attachCloudLibrary());
 el('leaguePick').onchange=()=>setLeague(el('leaguePick').value);
-el('leagueAdd').onclick=()=>{const name=el('leagueNew').value.trim();if(!name)return alert('Nhập tên giải');const found=library.find(g=>teamKey(g.name)===teamKey(name));if(found){setLeague(found.name);return;}if(!libraryOK)return alert('Khôi phục thư viện trước');if(storeLibrary([...library,{name,teams:[]}])){setLeague(name);el('leagueNew').value='';}};
+el('teamSearch').oninput=renderTeams;
+el('leagueAdd').onclick=async()=>{const name=el('leagueNew').value.trim();if(!name)return alert('Nhập tên giải');const found=library.find(g=>teamKey(g.name)===teamKey(name));if(found){setLeague(found.name);return;}if(draft.length&&!confirm('Bỏ logo chưa lưu để tạo giải mới?'))return;if(await storeLibrary([...library,{name,teams:[]}])){draft=[];setLeague(name);el('leagueNew').value='';}};
+el('leagueRename').onclick=async()=>{const g=league();if(!g)return alert('Chọn giải');const name=prompt('Tên giải mới',g.name)?.trim();if(!name||name===g.name)return;if(await storeLibrary(library.map(x=>x===g?{...x,name}:x))){selectedLeague=name;try{localStorage.setItem(leagueKey,name);}catch{}cancelTeamEdit();renderTeams();}};
+el('leagueDelete').onclick=async()=>{const g=league();if(!g)return alert('Chọn giải');if(!confirm('Xóa giải "'+g.name+'" cùng '+g.teams.length+' đội? Trận đang phát không thay đổi.'))return;if(await storeLibrary(library.filter(x=>x!==g))){draft=[];cancelTeamEdit();ensureLeague();renderTeams();}};
 async function smallLogo(f){
  if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>15*1024*1024)throw Error('Ảnh không hợp lệ hoặc quá 15 MB');
  const url=URL.createObjectURL(f);try{const im=new Image();im.src=url;await im.decode();const c=document.createElement('canvas');for(const n of [192,160,128,96,64]){c.width=c.height=n;const k=Math.min(n/im.width,n/im.height),w=im.width*k,h=im.height*k;c.getContext('2d').drawImage(im,(n-w)/2,(n-h)/2,w,h);const src=c.toDataURL('image/png');if(validLogo(src)&&src.length<=45000)return src;}throw Error('Không nén được logo');}finally{URL.revokeObjectURL(url);}
 }
-function drawDraft(){const box=el('teamDraft');box.replaceChildren();for(const t of draft){const row=document.createElement('div'),im=document.createElement('img'),input=document.createElement('input'),remove=document.createElement('button');row.className='v87teamrow';im.src=t.logo;im.alt='';input.value=t.name;input.maxLength=100;input.oninput=()=>t.name=input.value;remove.textContent='×';remove.onclick=()=>{draft=draft.filter(x=>x!==t);drawDraft();};row.append(im,input,remove);box.append(row);}el('teamBulkSave').hidden=!draft.length;}
-el('teamFiles').onchange=async e=>{if(loadBusy)return;const files=Array.from(e.target.files);e.target.value='';if(!league())return alert('Chọn hoặc tạo giải trước');if(files.length>80)return alert('Chọn tối đa 80 logo');const g=selectedLeague;loadBusy=true;el('teamFiles').disabled=true;el('teamBulkSave').disabled=true;const next=[],errors=[];try{for(const f of files){try{next.push({name:f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ').trim().slice(0,100),logo:await smallLogo(f)});}catch{errors.push(f.name);}}if(g===selectedLeague){draft=next;drawDraft();el('teamLibStatus').textContent='Đã chuẩn bị '+next.length+' logo'+(errors.length?' • bỏ qua: '+errors.join(', '):'');}}finally{loadBusy=false;el('teamFiles').disabled=false;el('teamBulkSave').disabled=false;}};
-el('teamBulkSave').onclick=()=>{if(loadBusy||!league()||!draft.length||!libraryOK)return;const staged=draft.map(t=>({...t,name:t.name.trim()})),keys=staged.map(t=>teamKey(t.name));if(keys.some(k=>!k)||new Set(keys).size!==keys.length)return alert('Sửa tên trống hoặc trùng trước khi lưu');const old=teamsNow();if(staged.some(t=>teamMatch(old,t.name))&&!confirm('Tên trùng sẽ thay logo đã lưu. Tiếp tục?'))return;const merged=[...old.filter(t=>!keys.includes(teamKey(t.name))),...staged];if(storeLibrary(library.map(g=>g===league()?{...g,teams:merged}:g))){draft=[];renderTeams();}};
+function drawDraft(){const box=el('teamDraft');box.replaceChildren();for(const t of draft){const row=document.createElement('div'),im=document.createElement('img'),input=document.createElement('input'),remove=document.createElement('button');row.className='v87teamrow';im.src=t.logo;im.alt='';input.value=t.name;input.maxLength=100;input.oninput=()=>t.name=input.value;remove.textContent='×';remove.onclick=()=>{draft=draft.filter(x=>x!==t);drawDraft();syncLibraryControls();};row.append(im,input,remove);box.append(row);}el('teamBulkSave').hidden=!draft.length;}
+el('teamFiles').onchange=async e=>{if(!canWriteLibrary())return;const files=Array.from(e.target.files);e.target.value='';if(!files.length)return;if(!league())return alert('Chọn hoặc tạo giải trước');if(files.length>80)return alert('Chọn tối đa 80 logo');if(draft.length&&!confirm('Thay danh sách logo chưa lưu bằng các tệp mới?'))return;const g=selectedLeague,gen=libraryGeneration;loadBusy=true;syncLibraryControls();const next=[],errors=[];try{for(const f of files){try{next.push({name:f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ').trim().slice(0,100),logo:await smallLogo(f)});}catch{errors.push(f.name);}}if(g===selectedLeague&&gen===libraryGeneration){draft=next;drawDraft();libraryStatus('Đã chuẩn bị '+next.length+' logo'+(errors.length?' • bỏ qua: '+errors.join(', '):''));}}finally{loadBusy=false;syncLibraryControls();}};
+el('teamBulkSave').onclick=async()=>{if(!canWriteLibrary()||!league()||!draft.length)return;const staged=draft.map(t=>({...t,name:t.name.trim()})),keys=staged.map(t=>teamKey(t.name));if(keys.some(k=>!k)||new Set(keys).size!==keys.length)return alert('Sửa tên trống hoặc trùng trước khi lưu');const old=teamsNow();if(staged.some(t=>teamMatch(old,t.name))&&!confirm('Tên trùng sẽ thay logo đã lưu. Tiếp tục?'))return;const merged=[...old.filter(t=>!keys.includes(teamKey(t.name))),...staged];if(await storeLibrary(library.map(g=>g===league()?{...g,teams:merged}:g))){draft=[];renderTeams();}};
 el('teamSelectAll').onclick=()=>{const cs=[...el('teamList').querySelectorAll('input[type=checkbox]')],all=cs.every(x=>x.checked);cs.forEach(x=>x.checked=!all);};
-el('teamBulkDelete').onclick=()=>{const names=[...el('teamList').querySelectorAll('input:checked')].map(x=>teamKey(x.dataset.team));if(!names.length)return alert('Chọn đội cần xóa');if(confirm('Xóa '+names.length+' đội khỏi thư viện? Logo trận hiện tại không bị xóa.')&&storeLibrary(library.map(g=>g===league()?{...g,teams:g.teams.filter(t=>!names.includes(teamKey(t.name)))}:g)))renderTeams();};
-el('teamExport').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(library)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='DungSport-ThuVienDoi.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
-el('teamImport').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>4e6)throw Error('Tệp quá lớn');const data=validateLibrary(JSON.parse(await f.text()));if(confirm('Thay toàn bộ thư viện hiện tại bằng bản sao lưu?')&&storeLibrary(data))setLeague(data[0]?.name||'');}catch(e){alert(e.message);}};
+el('teamBulkDelete').onclick=async()=>{const names=[...el('teamList').querySelectorAll('input:checked')].map(x=>teamKey(x.dataset.team));if(!names.length)return alert('Chọn đội cần xóa');if(confirm('Xóa '+names.length+' đội khỏi thư viện? Logo trận hiện tại không bị xóa.')&&await storeLibrary(library.map(g=>g===league()?{...g,teams:g.teams.filter(t=>!names.includes(teamKey(t.name)))}:g)))renderTeams();};
+function cancelTeamEdit(){editTeam=null;el('teamEdit').hidden=true;el('editTeamFile').value='';}
+function startTeamEdit(t){editTeam={league:selectedLeague,original:{...t},logo:t.logo};el('editTeamName').value=t.name;el('editTeamPreview').src=t.logo;el('editTeamFile').value='';el('teamEdit').hidden=false;el('teamEdit').scrollIntoView({block:'nearest'});syncLibraryControls();}
+el('editTeamCancel').onclick=cancelTeamEdit;
+el('editTeamFile').onchange=async e=>{if(!canWriteLibrary()||!editTeam)return;const f=e.target.files[0],current=editTeam;if(!f)return;loadBusy=true;syncLibraryControls();try{const logo=await smallLogo(f);if(editTeam===current){editTeam.logo=logo;el('editTeamPreview').src=logo;}}catch(e){alert(e.message);}finally{loadBusy=false;syncLibraryControls();}};
+el('editTeamSave').onclick=async()=>{if(!canWriteLibrary()||!editTeam)return;const e=editTeam,g=league(),name=el('editTeamName').value.trim();if(!g||g.name!==e.league)return alert('Giải đã thay đổi. Mở lại đội cần sửa.');const current=teamMatch(g.teams,e.original.name);if(!current||current.name!==e.original.name||current.logo!==e.original.logo)return alert('Đội đã sửa trên máy khác. Mở lại đội để kiểm tra.');if(!name||g.teams.some(t=>t!==current&&teamKey(t.name)===teamKey(name)))return alert('Tên trống hoặc trùng đội khác');if(await storeLibrary(library.map(x=>x===g?{...g,teams:g.teams.map(t=>t===current?{name,logo:e.logo}:t)}:x))){cancelTeamEdit();renderTeams();}};
+function readLocalLibrary(){return validateLibrary(JSON.parse(localStorage.getItem(libraryKey)||'[]'));}
+function downloadLibrary(data,name){const u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+el('teamExport').onclick=()=>downloadLibrary(library,'DungSport-ThuVienDoi-Firebase.json');
+el('teamLocalExport').onclick=()=>{try{downloadLibrary(readLocalLibrary(),'DungSport-ThuVienDoi-V87-CucBo.json');}catch(e){alert(e.message);}};
+function mergeLibrary(existing,incoming){
+ const copy=existing.map(g=>({name:g.name,teams:g.teams.map(t=>({...t}))}));let added=0,skipped=0;
+ for(const g of incoming){let match=copy.find(x=>teamKey(x.name)===teamKey(g.name));if(!match){match={name:g.name,teams:[]};copy.push(match);}for(const t of g.teams){if(teamMatch(match.teams,t.name))skipped++;else{match.teams.push({...t});added++;}}}
+ return {library:copy,added,skipped};
+}
+async function mergeImport(data){if(!canWriteLibrary())return;try{const result=mergeLibrary(library,data);if(!confirm('Nhập '+result.added+' đội mới; giữ nguyên '+result.skipped+' đội trùng tên trên Firebase. Tiếp tục?'))return;if(await storeLibrary(result.library)){ensureLeague();renderTeams();libraryStatus('Đã nhập '+result.added+' đội • bỏ qua '+result.skipped+' đội trùng.');}}catch(e){alert(e.message);}}
+el('teamMigrate').onclick=async()=>{try{const old=readLocalLibrary();if(!old.length)return alert('Thiết bị này không có thư viện V8.7 cục bộ.');await mergeImport(old);}catch(e){alert(e.message);}};
+el('teamImport').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>4e6)throw Error('Tệp quá lớn');await mergeImport(validateLibrary(JSON.parse(await f.text())));}catch(e){alert(e.message);}};
 for(const side of ['A','B']){
  el('pickTeam'+side).onchange=()=>{const t=teamMatch(teamsNow(),el('pickTeam'+side).value);if(!t)return;el('team'+side).value=t.name;editing=true;if(league())el('tournament').value=league().name;showMatchHint();};
  el('team'+side).addEventListener('input',showMatchHint);
 }
-function showMatchHint(){const names=['A','B'].map(s=>{const t=teamMatch(teamsNow(),el('team'+s).value);el('pickTeam'+s).value=t?.name||'';return t?s+': ✓ '+t.name:s+': chưa khớp';});el('teamMatchHint').textContent=names.join(' • ')+' — logo được gắn khi lưu.';}
-function matchPatch(){const p={};for(const s of ['A','B']){const n=el('team'+s).value.trim(),t=teamMatch(teamsNow(),n);if(t)p['logo'+s]=t.logo;else if(teamKey(n)!==teamKey(latest?.['team'+s]))p['logo'+s]='';}return p;}
+function showMatchHint(){const names=['A','B'].map(s=>{const t=teamMatch(teamsNow(),el('team'+s).value);el('pickTeam'+s).value=t?.name||'';return t?s+': ✓ '+t.name:s+': chưa khớp';});el('teamMatchHint').textContent=libraryOK?names.join(' • ')+' — logo được gắn khi lưu.':'Thư viện chưa tải được — vẫn có thể chỉnh tên và logo thủ công.';}
+function matchPatch(){const p={};if(!libraryOK)return p;for(const s of ['A','B']){const n=el('team'+s).value.trim(),t=teamMatch(teamsNow(),n);if(t)p['logo'+s]=t.logo;else if(teamKey(n)!==teamKey(latest?.['team'+s]))p['logo'+s]='';}return p;}
 renderTeams();
+
 let layoutDraft={},layoutDirty=false,layoutKey='';
 const layoutItems=Object.keys(defaults87);
 function layoutPull(d){layoutDraft={};for(const k of layoutItems){const a=layout87(k,d?.liveLayout?.[k]);layoutDraft[k]={x:a.x,y:a.y,scale:a.scale,text:String(d?.liveLayout?.[k]?.text||'').slice(0,100)};}layoutDirty=false;layoutForm();}
