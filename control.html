@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DŨNG SPORT CONTROL V8.6 PRO</title>
+<title>DŨNG SPORT CONTROL V8.7 PRO</title>
 <link rel="apple-touch-icon" href="./IMG_7891.jpeg">
 
 <style>
@@ -254,14 +254,14 @@ summary {
 .ds-live-links a{flex:1;min-width:0;padding:12px 8px;text-decoration:none;border-radius:8px;font-size:14px;font-weight:bold;background:#243d55;color:#fff;border:1px solid #51677b;display:flex;align-items:center;justify-content:center}
 .ds-live-links a:first-child{background:#ffd700;color:#111;border-color:#ffd700}
 .ds-live-links a:active{opacity:.8}
-</style>
+ .v87positions{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.v87positions button{padding:8px}.v87teamrow{display:flex;align-items:center;gap:8px;margin:6px 0}.v87teamrow img{width:40px;height:40px;object-fit:contain}.v87teamrow input[type=checkbox]{width:24px;flex:0 0 24px}.v87teamrow input:not([type=checkbox]){min-width:0;flex:1}.v87teamrow button{width:auto;padding:8px}.v87teamrow span{flex:1;text-align:left}#layoutPreview{position:relative;aspect-ratio:16/9;background:#101a20;overflow:hidden;border:1px solid #68849a;margin:10px 0}.v87previewbox{position:absolute;color:white;background:#395976;display:grid;place-items:center;font-size:9px;overflow:hidden;border:1px solid #9eaec1;text-align:center;cursor:pointer}.v87previewbox.selected{background:#b18f00;border:1px solid #ffd700}.v87quick{display:grid;grid-template-columns:1fr 1fr;gap:6px}.v87quick select{min-width:0}#layoutPanel input[type=range]{width:100%;padding:0} .ds-live-links{flex-wrap:wrap}.ds-live-links a{flex:1 1 28%;font-size:12px} .v87link{color:#ffd700}</style>
 </head>
 
 <body>
 
 <div class="container">
 
-<h2>DŨNG SPORT LIVE V8.6 PRO</h2>
+<h2>DŨNG SPORT LIVE V8.7 PRO</h2>
 
 <p>ĐIỀU KHIỂN BẢNG TỶ SỐ</p>
 
@@ -283,7 +283,33 @@ summary {
 <nav class="ds-live-links" aria-label="Livestream Facebook">
   <a href="https://dungsport-live-v85.dung-sport-94.workers.dev/manage" referrerpolicy="no-referrer">● QUẢN LÝ LIVESTREAM</a>
   <a href="https://dungsport-live-v85.dung-sport-94.workers.dev/" referrerpolicy="no-referrer">BÌNH LUẬN</a>
-</nav>
+<a href="https://dungsport-live-v85.dung-sport-94.workers.dev/quality" referrerpolicy="no-referrer">CHẤT LƯỢNG LIVE</a></nav>
+<details id="teamLibraryPanel" class="panel settings">
+<summary>THƯ VIỆN ĐỘI BÓNG / LOGO</summary>
+<p class="v8hint">Chọn giải → lưu nhiều logo → chọn đội A/B. Tên tệp là tên đội, có thể sửa trước khi lưu. Danh sách lưu trên Safari máy 2.</p>
+<label>Giải đã lưu</label><select id="leaguePick"></select>
+<input id="leagueNew" maxlength="120" placeholder="Tên giải mới"><button id="leagueAdd" class="full">TẠO / CHỌN GIẢI</button>
+<label>Chọn nhiều logo (PNG, JPG, WEBP)</label><input id="teamFiles" type="file" multiple accept="image/png,image/jpeg,image/webp">
+<div id="teamDraft"></div><button id="teamBulkSave" class="full plus" hidden>LƯU TOÀN BỘ LOGO ĐÃ CHỌN</button>
+<p id="teamLibStatus" role="status"></p><button id="teamSelectAll">Chọn tất cả</button><button id="teamBulkDelete" class="minus">Xóa đội đã chọn</button>
+<div id="teamList"></div>
+<button id="teamExport">Sao lưu JSON</button><label>Khôi phục bản sao lưu (thay thư viện hiện tại)</label><input id="teamImport" type="file" accept=".json,application/json">
+</details>
+<details class="panel settings">
+
+<summary>⚙ THÔNG TIN GIẢI ĐẤU</summary>
+
+<input id="tournament" placeholder="Tên giải đấu">
+
+<div class="v87quick"><select id="pickTeamA"></select><select id="pickTeamB"></select></div><input id="teamA" placeholder="Tên đội A">
+
+<input id="teamB" placeholder="Tên đội B"><p id="teamMatchHint" class="v8hint"></p>
+
+<button id="save" class="full">
+  LƯU THÔNG TIN
+</button>
+
+</details>
 <div class="panel"><button id="volMode">🏐 BÓNG CHUYỀN</button> <button id="footMode">⚽ BÓNG ĐÁ</button><div id="sportStatus"></div></div><details class="panel"><summary>⚙ CÀI ĐẶT HIỂN THỊ BẢNG TỶ SỐ</summary><p>Bóng đá</p><select id="sizeFootball"><option value="60">60%</option><option value="70">70%</option><option value="75">75%</option><option value="85">85%</option><option value="100">100%</option></select><p>Bóng chuyền</p><select id="sizeVolleyball"><option value="60">60%</option><option value="70">70%</option><option value="75">75%</option><option value="85">85%</option><option value="100">100%</option></select><p id="sizeStatus" role="status"></p><button id="saveSizes" class="full">LƯU KÍCH THƯỚC</button></details>
   <div class="panel" id="football" hidden><h3>⚽ ĐIỀU KHIỂN BÓNG ĐÁ</h3><h2 id="fScore"></h2><div id="fClock"></div><div id="fPeriod"></div><div id="fWarning" role="status"></div><div class="buttons"><button id="faMinus" class="minus">A −</button><button id="faPlus" class="plus">A +</button><button id="fbMinus" class="minus">B −</button><button id="fbPlus" class="plus">B +</button></div><label>Phút mỗi hiệp</label><input id="fMinutes" type="number" min="1" max="45" value="25"><button id="fSaveMinutes">Lưu thời lượng</button><select id="fHalf"><option value="1">Hiệp 1</option><option value="2">Hiệp 2</option><option value="3">Hiệp phụ 1</option><option value="4">Hiệp phụ 2</option><option value="5">Luân lưu</option></select><label>Đồng hồ hiệp 2</label><select id="fClockMode"><option value="0">Bắt đầu từ 00:00</option><option value="1">Tiếp nối thời lượng hiệp 1</option></select><button id="fSetHalf">Chọn hiệp (reset đồng hồ)</button><button id="fStart">Bắt đầu / tiếp tục</button><button id="fPause">Tạm dừng</button><button id="fBreak" class="full">NGHỈ GIỮA HIỆP</button><button id="fLive" class="plus full">TRỞ LẠI THI ĐẤU</button><div class="fgrid"><label>Phút<input id="fTime" type="number" min="0" max="120" inputmode="numeric" placeholder="24"></label><label>Giây<input id="fTimeSec" type="number" min="0" max="59" inputmode="numeric" placeholder="00"></label></div><button id="fSetTime">Đặt thời gian</button><input id="fAdded" type="number" min="0" max="30" placeholder="Bù giờ (phút)"><button id="fSaveAdded">Lưu bù giờ</button><select id="fSide"><option>A</option><option>B</option></select><select id="fEvent"><option>THẺ VÀNG</option><option>THẺ ĐỎ</option><option>THAY NGƯỜI</option><option>GOAL</option></select><input id="fPlayer" placeholder="Tên / số áo cầu thủ"><button id="fSendEvent">Hiện thông báo</button><div id="fPens"></div><button id="pa">Penalty A +</button><button id="pb">Penalty B +</button><button id="pam">Penalty A −</button><button id="pbm">Penalty B −</button><button id="fFinish">KẾT THÚC TRẬN</button><button id="fReset" class="minus">RESET BÓNG ĐÁ</button><div id="fLog"></div></div>
 <details class="panel settings">
@@ -306,8 +332,19 @@ summary {
 <p class="v8hint">Nhấn tên để phát riêng; ↑ ↓ để sắp xếp. Danh sách tự động lặp và dùng thời lượng từng video. Nếu video lỗi, quảng cáo mặc định vẫn hiện cho đến mục tiếp theo.</p>
 </details>
 <details class="panel settings"><summary>QUẢN LÝ ĐỘI HÌNH</summary><select id="luSide"><option>A</option><option>B</option></select><select id="luSize"><option>4</option><option>5</option><option>6</option><option>7</option><option>11</option></select><input id="luCoach" placeholder="HLV"><label>Mỗi dòng: số áo | tên | vị trí (GK, DF, MF, FW hoặc vị trí bóng chuyền)</label><textarea id="luPlayers" rows="8" style="width:100%"></textarea><label>Dự bị (mỗi dòng một người)</label><textarea id="luSubs" rows="3" style="width:100%"></textarea><input id="luFile" type="file" accept="image/*"><button id="luSave">LƯU ĐỘI HÌNH TỰ TẠO</button><button id="luImage">LƯU ẢNH ĐỘI HÌNH</button><button id="luLoad">TẢI LẠI ĐỘI HÌNH ĐÃ LƯU</button></details><div class="panel"><h3>HIỂN THỊ KHI THI ĐẤU</h3><div class="layer-grid">
-<button data-layer="scoreboard">Bảng tỷ số</button><button data-layer="logo">Logo Dũng Sport</button><button data-layer="ticker">Chạy chữ</button>
-</div><p class="v8hint">Bật/tắt hiển thị không làm dừng đồng hồ hay mất điểm.</p></div>
+<button data-layer="scoreboard">Bảng tỷ số</button><button data-layer="logo">Logo Dũng Sport</button><button data-layer="ticker">Chạy chữ</button><button data-layer="info">Thông tin trận</button><button data-layer="sponsor">Nhà tài trợ</button>
+</div><p class="v8hint">Bật/tắt hiển thị không làm dừng đồng hồ hay mất điểm.</p><details class="settings" id="layoutPanel"><summary>⚙ BỐ CỤC – KÍCH THƯỚC / VỊ TRÍ</summary>
+<p class="v8hint">Chọn lớp, chỉnh kích thước và vị trí. Xem hình minh họa rồi lưu. Chỉ áp dụng cho overlay tổng V8.7.</p>
+<div id="layoutPreview" aria-label="Mô phỏng khung hình ngang 16:9"></div>
+<label>Chọn lớp</label><select id="layoutItem"><option value="scoreboard">Bảng tỷ số</option><option value="logo">Logo Dũng Sport</option><option value="ticker">Chạy chữ</option><option value="info">Thông tin trận</option><option value="sponsor">Nhà tài trợ</option></select>
+<div class="v87positions" id="layoutPositions"></div>
+<label>Kích thước <span id="layoutScaleLabel"></span></label><input id="layoutScale" type="range" min="30" max="150" step="5">
+<label>Trái / phải <span id="layoutXLabel"></span></label><input id="layoutX" type="range" min="0" max="100" step="1">
+<label>Trên / dưới <span id="layoutYLabel"></span></label><input id="layoutY" type="range" min="0" max="100" step="1">
+<div id="layoutTextWrap" hidden><label>Nội dung</label><input id="layoutText" maxlength="100" placeholder="Nhập nội dung"></div>
+<button id="layoutSave" class="full plus">LƯU BỐ CỤC</button><button id="layoutReset" class="full">KHÔI PHỤC BỐ CỤC GỐC</button>
+<p id="layoutStatus" role="status"></p><a href="./overlay.html?v=870" target="_blank" rel="noopener">Mở overlay tổng V8.7 để xem thử</a></details>
+</div>
 <details class="panel settings"><summary>QUẢN LÝ 10 NỘI DUNG CHẠY CHỮ</summary>
 <div id="tickerState" role="status"></div>
 <label for="tickerSpeed">Tốc độ chạy chữ</label><select id="tickerSpeed"><option value="45">Rất chậm</option><option value="70">Chậm</option><option value="100">Vừa</option><option value="145">Nhanh</option><option value="200">Rất nhanh</option></select>
@@ -505,21 +542,7 @@ summary {
 
 </details>
 
-<details class="panel settings">
 
-<summary>⚙ THÔNG TIN GIẢI ĐẤU</summary>
-
-<input id="tournament" placeholder="Tên giải đấu">
-
-<input id="teamA" placeholder="Tên đội A">
-
-<input id="teamB" placeholder="Tên đội B">
-
-<button id="save" class="full">
-  LƯU THÔNG TIN
-</button>
-
-</details>
 
 <button id="resetAll" class="full minus">
   RESET TOÀN BỘ TỶ SỐ
@@ -532,12 +555,13 @@ summary {
 </div>
 
 <div class="version">
-  DUNGSPORT CONTROL V8.6 PRO
+  DUNGSPORT CONTROL V8.7 PRO
 </div>
 
 </div>
 
 <script type="module">
+import {layerNames87,defaults87,layer87,layout87,teamKey,validLogo,teamMatch,validateLibrary} from "./live-v87.js?v=870";
 import {adItems,adFrame,adDuration,tickerItems,tickerFrame,layerOn,safeSource,sceneOf,clamp} from "./live-v8.js?v=800";
 
 import { initializeApp }
@@ -658,7 +682,7 @@ function refresh() {
 
   document.querySelectorAll("#control button")
   .forEach(b => {
-    b.disabled = !connected || !authorized || busy || !latest;
+    b.disabled = b.closest("#teamLibraryPanel") ? !authorized : (!connected || !authorized || busy || !latest);
   });
 
   el("logout").disabled = false;
@@ -895,7 +919,8 @@ el("save").onclick = async () => {
 
     teamA: el("teamA").value.trim(),
 
-    teamB: el("teamB").value.trim()
+    teamB: el("teamB").value.trim(),
+    ...matchPatch()
   });
 
   if(ok) {
@@ -1146,10 +1171,10 @@ for(const id of ['tickerSpeed','tickerInterval'])el(id).onchange=()=>tickerSetti
 el('tickerSaveSettings').onclick=async()=>{if(await write({...savedTickerSettings(),'ticker/start':now()}))tickerSettingsDirty=false;};
 el('tickerAuto').onclick=async()=>{if(!tickerItems(latest).length)return alert('Lưu ít nhất một nội dung trước');const active=tickerFrame(latest,now())?.id||tickerItems(latest)[0].id;if(await write({...savedTickerSettings(),'ticker/active':active,'ticker/auto':!latest.ticker?.auto,'ticker/legacy':false,'ticker/start':now()}))tickerSettingsDirty=false;};
 el('tickerLegacy').onclick=()=>write({'ticker/legacy':true,'ticker/auto':false});
-for(const b of document.querySelectorAll('[data-layer]'))b.onclick=()=>write({['liveLayers/'+b.dataset.layer]:!layerOn(latest,b.dataset.layer)});
-const layerNames={scoreboard:'Bảng tỷ số',logo:'Logo Dũng Sport',ticker:'Chạy chữ'};
+for(const b of document.querySelectorAll('[data-layer]'))b.onclick=()=>write({['liveLayers/'+b.dataset.layer]:!layer87(latest||{},b.dataset.layer)});
+const layerNames=layerNames87;
 function render8(d){
- for(const b of document.querySelectorAll('[data-layer]')){const enabled=layerOn(d,b.dataset.layer);b.classList.toggle('on',enabled);b.setAttribute('aria-pressed',String(enabled));b.textContent=layerNames[b.dataset.layer]+': '+(enabled?'BẬT':'TẮT');}
+ for(const b of document.querySelectorAll('[data-layer]')){const enabled=layer87(d,b.dataset.layer);b.classList.toggle('on',enabled);b.setAttribute('aria-pressed',String(enabled));b.textContent=layerNames[b.dataset.layer]+': '+(enabled?'BẬT':'TẮT');}
  for(let i=1;i<=10;i++){const input=el('tickerText'+i);if(!input.dataset.dirty)input.value=d.ticker?.messages?.[i]||'';}
  const speed=speedOptions.includes(+d.ticker?.speed)?+d.ticker.speed:70,interval=intervalOptions.includes(+d.ticker?.interval)?+d.ticker.interval:30,key=speed+':'+interval;if(!tickerSettingsDirty&&key!==tickerSettingKey){tickerSettingKey=key;el('tickerSpeed').value=speed;el('tickerInterval').value=interval;}
  if(!adSecondsDirty)el('adSeconds').value=[5,10,15,20,30].includes(+d.adSeconds)?+d.adSeconds:10;
@@ -1161,6 +1186,59 @@ const validSize=(v,fallback)=>[60,70,75,85,100].includes(Number(v))?Number(v):fa
 let savedSizes=null;
 onValue(board,snap=>{const d=snap.val()||{},a=validSize(d.displaySizes?.football,75),b=validSize(d.displaySizes?.volleyball,100),key=a+':'+b;if(key!==savedSizes){savedSizes=key;el('sizeFootball').value=a;el('sizeVolleyball').value=b;}});
 el('saveSizes').onclick=async()=>{const b=el('saveSizes');b.disabled=true;try{const ok=await write({'displaySizes/football':validSize(el('sizeFootball').value,75),'displaySizes/volleyball':validSize(el('sizeVolleyball').value,100)});el('sizeStatus').textContent=ok?'Đã lưu kích thước':'Chưa lưu được — kiểm tra kết nối';}finally{b.disabled=false;}};
+// V8.7: layout and league library. No changes to scores, clocks or scenes.
+let library=[],selectedLeague='',draft=[],libraryOK=true,loadBusy=false;
+const libraryKey='dungsport-v87-team-library',leagueKey='dungsport-v87-active-league';
+try{library=validateLibrary(JSON.parse(localStorage.getItem(libraryKey)||'[]'));selectedLeague=localStorage.getItem(leagueKey)||'';}catch(e){libraryOK=false;el('teamLibStatus').textContent='Không đọc được thư viện. Khôi phục bản sao lưu hoặc kiểm tra Safari.';}
+const league=()=>library.find(g=>teamKey(g.name)===teamKey(selectedLeague));
+const teamsNow=()=>league()?.teams||[];
+function storeLibrary(next){
+ try{const checked=validateLibrary(next),raw=JSON.stringify(checked);if(raw.length>3000000)throw Error('Thư viện quá lớn. Xóa bớt hoặc sao lưu rồi chia giải.');localStorage.setItem(libraryKey,raw);library=checked;libraryOK=true;return true;}catch(e){el('teamLibStatus').textContent=e.message||'Không lưu được trên Safari';return false;}
+}
+function setLeague(name){selectedLeague=name;try{localStorage.setItem(leagueKey,name);}catch{}draft=[];renderTeams();}
+function option(select,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}
+function renderTeams(){
+ const pick=el('leaguePick');pick.replaceChildren();option(pick,'','— Chọn giải —');for(const g of library)option(pick,g.name,g.name);pick.value=selectedLeague;
+ const list=el('teamList');list.replaceChildren();for(const t of teamsNow()){
+  const row=document.createElement('label'),check=document.createElement('input'),im=document.createElement('img'),label=document.createElement('span');
+  row.className='v87teamrow';check.type='checkbox';check.dataset.team=t.name;im.src=t.logo;im.alt='';label.textContent=t.name;row.append(check,im,label);list.append(row);
+ }
+ for(const side of ['A','B']){const s=el('pickTeam'+side),val=el('team'+side).value;s.replaceChildren();option(s,'','— Chọn đội '+side+' —');for(const t of teamsNow())option(s,t.name,t.name);s.value=teamMatch(teamsNow(),val)?.name||'';}
+ drawDraft();if(libraryOK)el('teamLibStatus').textContent=(league()?teamsNow().length+' đội • '+league().name:'Chưa chọn giải')+' (lưu cục bộ)';
+}
+el('leaguePick').onchange=()=>setLeague(el('leaguePick').value);
+el('leagueAdd').onclick=()=>{const name=el('leagueNew').value.trim();if(!name)return alert('Nhập tên giải');const found=library.find(g=>teamKey(g.name)===teamKey(name));if(found){setLeague(found.name);return;}if(!libraryOK)return alert('Khôi phục thư viện trước');if(storeLibrary([...library,{name,teams:[]}])){setLeague(name);el('leagueNew').value='';}};
+async function smallLogo(f){
+ if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>15*1024*1024)throw Error('Ảnh không hợp lệ hoặc quá 15 MB');
+ const url=URL.createObjectURL(f);try{const im=new Image();im.src=url;await im.decode();const c=document.createElement('canvas');for(const n of [192,160,128,96,64]){c.width=c.height=n;const k=Math.min(n/im.width,n/im.height),w=im.width*k,h=im.height*k;c.getContext('2d').drawImage(im,(n-w)/2,(n-h)/2,w,h);const src=c.toDataURL('image/png');if(validLogo(src)&&src.length<=45000)return src;}throw Error('Không nén được logo');}finally{URL.revokeObjectURL(url);}
+}
+function drawDraft(){const box=el('teamDraft');box.replaceChildren();for(const t of draft){const row=document.createElement('div'),im=document.createElement('img'),input=document.createElement('input'),remove=document.createElement('button');row.className='v87teamrow';im.src=t.logo;im.alt='';input.value=t.name;input.maxLength=100;input.oninput=()=>t.name=input.value;remove.textContent='×';remove.onclick=()=>{draft=draft.filter(x=>x!==t);drawDraft();};row.append(im,input,remove);box.append(row);}el('teamBulkSave').hidden=!draft.length;}
+el('teamFiles').onchange=async e=>{if(loadBusy)return;const files=Array.from(e.target.files);e.target.value='';if(!league())return alert('Chọn hoặc tạo giải trước');if(files.length>80)return alert('Chọn tối đa 80 logo');const g=selectedLeague;loadBusy=true;el('teamFiles').disabled=true;el('teamBulkSave').disabled=true;const next=[],errors=[];try{for(const f of files){try{next.push({name:f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ').trim().slice(0,100),logo:await smallLogo(f)});}catch{errors.push(f.name);}}if(g===selectedLeague){draft=next;drawDraft();el('teamLibStatus').textContent='Đã chuẩn bị '+next.length+' logo'+(errors.length?' • bỏ qua: '+errors.join(', '):'');}}finally{loadBusy=false;el('teamFiles').disabled=false;el('teamBulkSave').disabled=false;}};
+el('teamBulkSave').onclick=()=>{if(loadBusy||!league()||!draft.length||!libraryOK)return;const staged=draft.map(t=>({...t,name:t.name.trim()})),keys=staged.map(t=>teamKey(t.name));if(keys.some(k=>!k)||new Set(keys).size!==keys.length)return alert('Sửa tên trống hoặc trùng trước khi lưu');const old=teamsNow();if(staged.some(t=>teamMatch(old,t.name))&&!confirm('Tên trùng sẽ thay logo đã lưu. Tiếp tục?'))return;const merged=[...old.filter(t=>!keys.includes(teamKey(t.name))),...staged];if(storeLibrary(library.map(g=>g===league()?{...g,teams:merged}:g))){draft=[];renderTeams();}};
+el('teamSelectAll').onclick=()=>{const cs=[...el('teamList').querySelectorAll('input[type=checkbox]')],all=cs.every(x=>x.checked);cs.forEach(x=>x.checked=!all);};
+el('teamBulkDelete').onclick=()=>{const names=[...el('teamList').querySelectorAll('input:checked')].map(x=>teamKey(x.dataset.team));if(!names.length)return alert('Chọn đội cần xóa');if(confirm('Xóa '+names.length+' đội khỏi thư viện? Logo trận hiện tại không bị xóa.')&&storeLibrary(library.map(g=>g===league()?{...g,teams:g.teams.filter(t=>!names.includes(teamKey(t.name)))}:g)))renderTeams();};
+el('teamExport').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(library)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='DungSport-ThuVienDoi.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+el('teamImport').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>4e6)throw Error('Tệp quá lớn');const data=validateLibrary(JSON.parse(await f.text()));if(confirm('Thay toàn bộ thư viện hiện tại bằng bản sao lưu?')&&storeLibrary(data))setLeague(data[0]?.name||'');}catch(e){alert(e.message);}};
+for(const side of ['A','B']){
+ el('pickTeam'+side).onchange=()=>{const t=teamMatch(teamsNow(),el('pickTeam'+side).value);if(!t)return;el('team'+side).value=t.name;editing=true;if(league())el('tournament').value=league().name;showMatchHint();};
+ el('team'+side).addEventListener('input',showMatchHint);
+}
+function showMatchHint(){const names=['A','B'].map(s=>{const t=teamMatch(teamsNow(),el('team'+s).value);el('pickTeam'+s).value=t?.name||'';return t?s+': ✓ '+t.name:s+': chưa khớp';});el('teamMatchHint').textContent=names.join(' • ')+' — logo được gắn khi lưu.';}
+function matchPatch(){const p={};for(const s of ['A','B']){const n=el('team'+s).value.trim(),t=teamMatch(teamsNow(),n);if(t)p['logo'+s]=t.logo;else if(teamKey(n)!==teamKey(latest?.['team'+s]))p['logo'+s]='';}return p;}
+renderTeams();
+let layoutDraft={},layoutDirty=false,layoutKey='';
+const layoutItems=Object.keys(defaults87);
+function layoutPull(d){layoutDraft={};for(const k of layoutItems){const a=layout87(k,d?.liveLayout?.[k]);layoutDraft[k]={x:a.x,y:a.y,scale:a.scale,text:String(d?.liveLayout?.[k]?.text||'').slice(0,100)};}layoutDirty=false;layoutForm();}
+function layoutForm(){const k=el('layoutItem').value,v=layoutDraft[k];if(!v)return;el('layoutScale').max=k==='ticker'?100:150;for(const [id,key]of [['layoutScale','scale'],['layoutX','x'],['layoutY','y']]){el(id).value=v[key];el(id+'Label').textContent=Math.round(v[key])+'%';}el('layoutTextWrap').hidden=!['info','sponsor'].includes(k);el('layoutText').value=v.text;layoutPreview();}
+function layoutPreview(){const p=el('layoutPreview');p.replaceChildren();for(const k of layoutItems){const r=layout87(k,layoutDraft[k]),b=document.createElement('div');b.textContent=layerNames87[k];b.style.left=r.left/19.2+'%';b.style.top=r.top/10.8+'%';b.style.width=r.w/19.2+'%';b.style.height=r.h/10.8+'%';b.className='v87previewbox'+(k===el('layoutItem').value?' selected':'');b.style.opacity=layer87(latest||{},k)?'1':'.38';b.onclick=()=>{el('layoutItem').value=k;layoutForm();};p.append(b);}}
+el('layoutItem').onchange=layoutForm;
+for(const [id,key]of [['layoutScale','scale'],['layoutX','x'],['layoutY','y'],['layoutText','text']])el(id).oninput=()=>{const v=layoutDraft[el('layoutItem').value];v[key]=key==='text'?el(id).value:Number(el(id).value);layoutDirty=true;if(key!=='text')el(id+'Label').textContent=el(id).value+'%';layoutPreview();};
+for(const [label,x,y]of [['↖',0,0],['↑',50,0],['↗',100,0],['←',0,50],['•',50,50],['→',100,50],['↙',0,100],['↓',50,100],['↘',100,100]]){const b=document.createElement('button');b.textContent=label;b.type='button';b.onclick=()=>{Object.assign(layoutDraft[el('layoutItem').value],{x,y});layoutDirty=true;layoutForm();};el('layoutPositions').append(b);}
+el('layoutSave').onclick=async()=>{if(await write({liveLayout:layoutDraft})){layoutDirty=false;el('layoutStatus').textContent='Đã lưu bố cục';}else el('layoutStatus').textContent='Chưa lưu: kiểm tra kết nối';};
+el('layoutReset').onclick=async()=>{if(confirm('Khôi phục bố cục gốc và tắt hai lớp bổ sung?')&&await write({liveLayout:null,'liveLayers/info':false,'liveLayers/sponsor':false})){layoutPull({});el('layoutStatus').textContent='Đã khôi phục';}};
+layoutPull({});
+onValue(board,s=>{const d=s.val()||{},key=JSON.stringify(d.liveLayout||{});if(!layoutDirty&&key!==layoutKey){layoutKey=key;layoutPull(d);}else layoutPreview();if(!editing)showMatchHint();});
+
 </script>
 
 </body>
